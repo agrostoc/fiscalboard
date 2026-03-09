@@ -2,328 +2,370 @@
 <html lang="ro">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>FiscalBoard — Dashboard Firme România</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Syne:wght@700;800&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700;800&family=Inter:wght@300;400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<!-- SheetJS pentru Excel export -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <style>
-  :root {
-    --bg:       #0a0c10;
-    --surface:  #111318;
-    --surface2: #181b22;
-    --border:   #1e2330;
-    --accent:   #3b82f6;
-    --accent2:  #6366f1;
-    --green:    #22c55e;
-    --yellow:   #f59e0b;
-    --red:      #ef4444;
-    --orange:   #f97316;
-    --text:     #e2e8f0;
-    --muted:    #64748b;
-    --mono:     'DM Mono', monospace;
-    --display:  'Syne', sans-serif;
-    --body:     'DM Sans', sans-serif;
-  }
+:root {
+  --bg:       #f7f4ee;
+  --bg2:      #f0ece2;
+  --surface:  #faf8f3;
+  --surface2: #f0ece2;
+  --border:   #ddd8cc;
+  --border2:  #c8c2b4;
+  --accent:   #2c5f8a;
+  --accent2:  #1a4a6e;
+  --accentBg: #e8f0f7;
+  --green:    #1a6b3c;
+  --greenBg:  #e8f5ee;
+  --red:      #9b1c1c;
+  --redBg:    #fdf0f0;
+  --yellow:   #7c5a00;
+  --yellowBg: #fef9e7;
+  --orange:   #8b3a00;
+  --orangeBg: #fef3e8;
+  --text:     #1a1814;
+  --text2:    #4a4540;
+  --muted:    #8a8278;
+  --mono:     'IBM Plex Mono', monospace;
+  --display:  'Playfair Display', serif;
+  --body:     'Inter', sans-serif;
+  --shadow:   0 1px 3px rgba(0,0,0,.08), 0 1px 2px rgba(0,0,0,.05);
+  --shadow2:  0 4px 12px rgba(0,0,0,.1);
+}
 
-  * { box-sizing: border-box; margin: 0; padding: 0; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--body);
+  font-size: 14px;
+  min-height: 100vh;
+}
 
-  body {
-    background: var(--bg);
-    color: var(--text);
-    font-family: var(--body);
-    font-size: 14px;
-    min-height: 100vh;
-    overflow-x: hidden;
-  }
+/* ── LAYOUT ── */
+.app { display: flex; min-height: 100vh; }
 
-  /* ── LAYOUT ── */
-  .app { display: flex; min-height: 100vh; }
+/* ── SIDEBAR ── */
+.sidebar {
+  width: 230px; min-width: 230px;
+  background: var(--surface);
+  border-right: 1px solid var(--border);
+  display: flex; flex-direction: column;
+  position: fixed; top: 0; left: 0; height: 100vh;
+  z-index: 100; overflow-y: auto;
+  box-shadow: var(--shadow);
+}
+.sidebar-logo {
+  padding: 22px 20px 16px;
+  border-bottom: 1px solid var(--border);
+  background: var(--surface);
+}
+.logo-text {
+  font-family: var(--display);
+  font-size: 20px; font-weight: 700;
+  color: var(--accent); letter-spacing: -.3px;
+}
+.logo-sub {
+  font-size: 10px; color: var(--muted);
+  font-family: var(--mono); margin-top: 2px;
+  text-transform: uppercase; letter-spacing: 1.2px;
+}
+.nav { padding: 10px 0; flex: 1; }
+.nav-section {
+  padding: 10px 20px 4px;
+  font-size: 9px; color: var(--muted);
+  text-transform: uppercase; letter-spacing: 1.8px;
+  font-family: var(--mono);
+}
+.nav-item {
+  display: flex; align-items: center; gap: 10px;
+  padding: 9px 20px; cursor: pointer;
+  color: var(--text2); font-size: 13px; font-weight: 500;
+  border-left: 2px solid transparent;
+  transition: all .15s;
+}
+.nav-item:hover { color: var(--accent); background: var(--accentBg); }
+.nav-item.active {
+  color: var(--accent); background: var(--accentBg);
+  border-left-color: var(--accent); font-weight: 600;
+}
+.nav-icon { font-size: 15px; width: 20px; text-align: center; }
+.nav-badge {
+  margin-left: auto; background: var(--red);
+  color: #fff; font-size: 10px; font-family: var(--mono);
+  padding: 1px 6px; border-radius: 20px; font-weight: 600;
+}
 
-  /* ── SIDEBAR ── */
-  .sidebar {
-    width: 220px; min-width: 220px;
-    background: var(--surface);
-    border-right: 1px solid var(--border);
-    display: flex; flex-direction: column;
-    position: fixed; top: 0; left: 0; height: 100vh;
-    z-index: 100;
-    transition: transform .25s ease;
-  }
-  .sidebar-logo {
-    padding: 20px 18px 14px;
-    border-bottom: 1px solid var(--border);
-  }
-  .logo-text {
-    font-family: var(--display);
-    font-size: 18px; font-weight: 800;
-    background: linear-gradient(135deg, #3b82f6, #8b5cf6);
-    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
-    letter-spacing: -.5px;
-  }
-  .logo-sub {
-    font-size: 10px; color: var(--muted);
-    font-family: var(--mono); margin-top: 2px;
-    text-transform: uppercase; letter-spacing: 1px;
-  }
-  .nav { padding: 12px 0; flex: 1; overflow-y: auto; }
-  .nav-section {
-    padding: 4px 18px 2px;
-    font-size: 9px; color: var(--muted);
-    text-transform: uppercase; letter-spacing: 1.5px;
-    font-family: var(--mono); margin-top: 8px;
-  }
-  .nav-item {
-    display: flex; align-items: center; gap: 10px;
-    padding: 9px 18px; cursor: pointer;
-    color: var(--muted); font-size: 13px; font-weight: 500;
-    border-left: 2px solid transparent;
-    transition: all .15s;
-  }
-  .nav-item:hover { color: var(--text); background: rgba(255,255,255,.04); }
-  .nav-item.active {
-    color: var(--accent); background: rgba(59,130,246,.08);
-    border-left-color: var(--accent);
-  }
-  .nav-icon { font-size: 16px; width: 20px; text-align: center; }
-  .nav-badge {
-    margin-left: auto; background: var(--red);
-    color: #fff; font-size: 10px; font-family: var(--mono);
-    padding: 1px 6px; border-radius: 20px;
-  }
+/* ── MAIN ── */
+.main { margin-left: 230px; flex: 1; padding: 28px 28px 60px; }
+.page { display: none; }
+.page.active { display: block; animation: fadein .2s ease; }
+@keyframes fadein { from { opacity:0; transform:translateY(4px) } to { opacity:1; transform:none } }
 
-  /* ── MAIN ── */
-  .main {
-    margin-left: 220px;
-    flex: 1; padding: 28px 28px 60px;
-    min-height: 100vh;
-  }
-  .page { display: none; }
-  .page.active { display: block; animation: fadein .2s ease; }
-  @keyframes fadein { from { opacity:0; transform:translateY(6px) } to { opacity:1; transform:none } }
+/* ── TOPBAR ── */
+.topbar {
+  display: flex; align-items: center;
+  justify-content: space-between; margin-bottom: 24px;
+  padding-bottom: 16px; border-bottom: 1px solid var(--border);
+}
+.topbar-title {
+  font-family: var(--display);
+  font-size: 26px; font-weight: 700; color: var(--text);
+}
+.topbar-date {
+  font-family: var(--mono); font-size: 11px;
+  color: var(--muted); background: var(--surface2);
+  border: 1px solid var(--border);
+  padding: 6px 12px; border-radius: 6px;
+}
 
-  /* ── TOPBAR ── */
-  .topbar {
-    display: flex; align-items: center;
-    justify-content: space-between; margin-bottom: 24px;
-  }
-  .topbar-title {
-    font-family: var(--display);
-    font-size: 22px; font-weight: 800;
-  }
-  .topbar-date {
-    font-family: var(--mono); font-size: 11px;
-    color: var(--muted); background: var(--surface);
-    border: 1px solid var(--border);
-    padding: 6px 12px; border-radius: 6px;
-  }
+/* ── CARDS ── */
+.grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.grid-3 { display: grid; grid-template-columns: repeat(3,1fr); gap: 16px; }
+.grid-4 { display: grid; grid-template-columns: repeat(4,1fr); gap: 16px; }
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px; padding: 20px;
+  box-shadow: var(--shadow);
+}
+.card-header {
+  display: flex; align-items: center; justify-content: space-between;
+  margin-bottom: 16px;
+}
+.card-title {
+  font-size: 11px; text-transform: uppercase;
+  letter-spacing: 1.2px; color: var(--muted); font-family: var(--mono);
+  font-weight: 500;
+}
+.big-num {
+  font-family: var(--display); font-size: 32px; font-weight: 700;
+  color: var(--text); line-height: 1;
+}
+.big-sub { font-size: 12px; color: var(--muted); margin-top: 5px; }
 
-  /* ── CARDS GRID ── */
-  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
-  .grid-3 { display: grid; grid-template-columns: repeat(3,1fr); gap: 14px; }
-  .grid-4 { display: grid; grid-template-columns: repeat(4,1fr); gap: 14px; }
-  .card {
-    background: var(--surface); border: 1px solid var(--border);
-    border-radius: 10px; padding: 18px;
-  }
-  .card-header {
-    display: flex; align-items: center; justify-content: space-between;
-    margin-bottom: 14px;
-  }
-  .card-title {
-    font-size: 11px; text-transform: uppercase;
-    letter-spacing: 1px; color: var(--muted); font-family: var(--mono);
-  }
-  .card-icon { font-size: 18px; }
-  .big-num {
-    font-family: var(--display); font-size: 30px; font-weight: 800;
-    line-height: 1;
-  }
-  .big-sub { font-size: 12px; color: var(--muted); margin-top: 4px; }
+/* ── BADGES ── */
+.badge {
+  display: inline-flex; align-items: center; gap: 4px;
+  padding: 3px 9px; border-radius: 20px;
+  font-size: 11px; font-weight: 600; font-family: var(--mono);
+}
+.badge-green  { background: var(--greenBg);  color: var(--green); border: 1px solid #b8dfc9; }
+.badge-red    { background: var(--redBg);    color: var(--red);   border: 1px solid #f0c0c0; }
+.badge-yellow { background: var(--yellowBg); color: var(--yellow);border: 1px solid #f0d880; }
+.badge-orange { background: var(--orangeBg); color: var(--orange);border: 1px solid #f0c898; }
+.badge-blue   { background: var(--accentBg); color: var(--accent);border: 1px solid #b8d0e8; }
+.badge-gray   { background: var(--bg2);      color: var(--muted); border: 1px solid var(--border); }
 
-  /* ── BADGES ── */
-  .badge {
-    display: inline-flex; align-items: center; gap: 4px;
-    padding: 3px 10px; border-radius: 20px;
-    font-size: 11px; font-weight: 600; font-family: var(--mono);
-  }
-  .badge-green  { background: rgba(34,197,94,.15);  color: var(--green); }
-  .badge-red    { background: rgba(239,68,68,.15);   color: var(--red); }
-  .badge-yellow { background: rgba(245,158,11,.15);  color: var(--yellow); }
-  .badge-orange { background: rgba(249,115,22,.15);  color: var(--orange); }
-  .badge-blue   { background: rgba(59,130,246,.15);  color: var(--accent); }
+/* ── TABLE ── */
+.tbl-wrap { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; font-size: 13px; }
+th {
+  text-align: left; padding: 9px 12px;
+  font-size: 10px; text-transform: uppercase; letter-spacing: 1.2px;
+  color: var(--muted); font-family: var(--mono); font-weight: 500;
+  border-bottom: 2px solid var(--border);
+  background: var(--bg2);
+}
+td { padding: 10px 12px; border-bottom: 1px solid var(--border); }
+tr:hover td { background: var(--accentBg); }
+tr:last-child td { border-bottom: none; }
 
-  /* ── TABLE ── */
-  .tbl-wrap { overflow-x: auto; }
-  table { width: 100%; border-collapse: collapse; font-size: 13px; }
-  th {
-    text-align: left; padding: 9px 12px;
-    font-size: 10px; text-transform: uppercase; letter-spacing: 1px;
-    color: var(--muted); font-family: var(--mono);
-    border-bottom: 1px solid var(--border);
-  }
-  td { padding: 10px 12px; border-bottom: 1px solid rgba(255,255,255,.04); }
-  tr:hover td { background: rgba(255,255,255,.02); }
-  tr:last-child td { border-bottom: none; }
+/* ── PROGRESS BAR ── */
+.progress-bar { height: 5px; background: var(--bg2); border-radius: 4px; overflow: hidden; margin-top: 8px; }
+.progress-fill { height: 100%; border-radius: 4px; }
 
-  /* ── PROGRESS BAR ── */
-  .progress-bar {
-    height: 4px; background: var(--border); border-radius: 4px; overflow: hidden;
-    margin-top: 8px;
-  }
-  .progress-fill { height: 100%; border-radius: 4px; transition: width .4s ease; }
+/* ── CALENDAR ITEMS ── */
+.cal-item {
+  display: flex; align-items: flex-start; gap: 14px;
+  padding: 13px 0; border-bottom: 1px solid var(--border);
+}
+.cal-item:last-child { border-bottom: none; }
+.cal-date {
+  min-width: 46px; text-align: center;
+  background: var(--bg2); border-radius: 8px; padding: 7px 4px;
+  border: 1px solid var(--border);
+}
+.cal-zi { font-family: var(--display); font-size: 22px; font-weight: 700; line-height:1; color: var(--text); }
+.cal-luna { font-size: 9px; color: var(--muted); font-family: var(--mono); text-transform: uppercase; }
+.cal-info { flex: 1; }
+.cal-decl { font-size: 13px; font-weight: 600; color: var(--text); }
+.cal-firma { font-size: 11px; color: var(--muted); margin-top: 2px; }
 
-  /* ── SCADENTE CALENDAR ── */
-  .cal-item {
-    display: flex; align-items: flex-start; gap: 14px;
-    padding: 12px 0; border-bottom: 1px solid rgba(255,255,255,.04);
-  }
-  .cal-item:last-child { border-bottom: none; }
-  .cal-date {
-    min-width: 44px; text-align: center;
-    background: var(--surface2); border-radius: 8px; padding: 6px 4px;
-    border: 1px solid var(--border);
-  }
-  .cal-zi { font-family: var(--display); font-size: 20px; font-weight: 800; line-height:1; }
-  .cal-luna { font-size: 9px; color: var(--muted); font-family: var(--mono); text-transform: uppercase; }
-  .cal-info { flex: 1; }
-  .cal-decl { font-size: 13px; font-weight: 600; }
-  .cal-firma { font-size: 11px; color: var(--muted); margin-top: 1px; }
-  .cal-zile { font-family: var(--mono); font-size: 11px; margin-top: 4px; }
+/* ── FIRMA CARD ── */
+.firma-card {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: 10px; padding: 20px; cursor: pointer;
+  transition: border-color .2s, box-shadow .2s, transform .15s;
+  box-shadow: var(--shadow);
+}
+.firma-card:hover {
+  border-color: var(--accent); box-shadow: var(--shadow2);
+  transform: translateY(-2px);
+}
+.firma-tag { font-family: var(--mono); font-size: 10px; color: var(--muted); text-transform: uppercase; letter-spacing: 1px; }
+.firma-name { font-family: var(--display); font-size: 18px; font-weight: 700; margin: 6px 0; color: var(--text); }
 
-  /* ── FIRMA CARD ── */
-  .firma-card {
-    background: var(--surface); border: 1px solid var(--border);
-    border-radius: 10px; padding: 18px; cursor: pointer;
-    transition: border-color .2s, transform .15s;
-  }
-  .firma-card:hover { border-color: var(--accent); transform: translateY(-2px); }
-  .firma-tag { font-family: var(--mono); font-size: 10px; color: var(--muted); }
-  .firma-name { font-family: var(--display); font-size: 16px; font-weight: 700; margin: 6px 0; }
-  .firma-stats { display: flex; gap: 12px; margin-top: 12px; }
-  .firma-stat { flex: 1; }
-  .firma-stat-val { font-family: var(--mono); font-size: 14px; font-weight: 500; }
-  .firma-stat-lbl { font-size: 10px; color: var(--muted); margin-top: 2px; }
+/* ── UPLOAD ZONE ── */
+.upload-zone {
+  border: 2px dashed var(--border2); border-radius: 10px;
+  padding: 36px 20px; text-align: center; cursor: pointer;
+  transition: border-color .2s, background .2s;
+  background: var(--bg2);
+}
+.upload-zone:hover { border-color: var(--accent); background: var(--accentBg); }
+.upload-icon { font-size: 32px; margin-bottom: 10px; }
+.upload-title { font-size: 15px; font-weight: 600; margin-bottom: 5px; color: var(--text); }
+.upload-sub { font-size: 12px; color: var(--muted); }
+#file-input { display: none; }
 
-  /* ── OCR / UPLOAD ── */
-  .upload-zone {
-    border: 2px dashed var(--border); border-radius: 12px;
-    padding: 40px 20px; text-align: center; cursor: pointer;
-    transition: border-color .2s, background .2s;
-  }
-  .upload-zone:hover { border-color: var(--accent); background: rgba(59,130,246,.04); }
-  .upload-icon { font-size: 36px; margin-bottom: 12px; }
-  .upload-title { font-size: 15px; font-weight: 600; margin-bottom: 6px; }
-  .upload-sub { font-size: 12px; color: var(--muted); }
-  #file-input { display: none; }
+/* ── RESULT BOX ── */
+.result-box {
+  background: var(--greenBg); border: 1px solid #b8dfc9;
+  border-radius: 8px; padding: 14px; margin-top: 12px;
+  font-family: var(--mono); font-size: 12px; line-height: 1.8; display: none;
+}
+.result-row { display: flex; justify-content: space-between; padding: 2px 0; }
+.result-key { color: var(--muted); }
+.result-val { color: var(--text); font-weight: 500; }
 
-  /* ── RESULT BOX ── */
-  .result-box {
-    background: var(--surface2); border: 1px solid var(--border);
-    border-radius: 10px; padding: 16px; margin-top: 14px;
-    font-family: var(--mono); font-size: 12px; line-height: 1.8;
-    display: none;
-  }
-  .result-row { display: flex; justify-content: space-between; padding: 2px 0; }
-  .result-key { color: var(--muted); }
-  .result-val { color: var(--text); font-weight: 500; }
+/* ── LOADER ── */
+.loader { display: none; text-align: center; padding: 24px; color: var(--muted); font-family: var(--mono); font-size: 12px; }
+.spinner {
+  width: 22px; height: 22px; border: 2px solid var(--border);
+  border-top-color: var(--accent); border-radius: 50%;
+  animation: spin .8s linear infinite; margin: 0 auto 8px;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
 
-  /* ── LOADING ── */
-  .loader {
-    display: none; text-align: center; padding: 24px;
-    color: var(--muted); font-family: var(--mono); font-size: 12px;
-  }
-  .spinner {
-    width: 24px; height: 24px; border: 2px solid var(--border);
-    border-top-color: var(--accent); border-radius: 50%;
-    animation: spin .8s linear infinite; margin: 0 auto 8px;
-  }
-  @keyframes spin { to { transform: rotate(360deg); } }
+/* ── INPUTS ── */
+input[type="text"], input[type="password"], select, textarea {
+  background: var(--surface); border: 1px solid var(--border);
+  color: var(--text); border-radius: 7px; padding: 9px 12px;
+  font-family: var(--body); font-size: 13px; width: 260px;
+  outline: none; transition: border-color .15s;
+}
+input[type="text"]:focus, input[type="password"]:focus, select:focus, textarea:focus {
+  border-color: var(--accent); box-shadow: 0 0 0 3px rgba(44,95,138,.1);
+}
+textarea { width: 100%; resize: vertical; min-height: 90px; margin-top: 8px; }
+select { cursor: pointer; }
 
-  /* ── SETTINGS ── */
-  .setting-row {
-    display: flex; align-items: center; justify-content: space-between;
-    padding: 14px 0; border-bottom: 1px solid var(--border);
-  }
-  .setting-row:last-child { border-bottom: none; }
-  .setting-label { font-size: 13px; font-weight: 500; }
-  .setting-sub { font-size: 11px; color: var(--muted); margin-top: 2px; }
-  input[type="text"], input[type="password"], select, textarea {
-    background: var(--surface2); border: 1px solid var(--border);
-    color: var(--text); border-radius: 6px; padding: 8px 12px;
-    font-family: var(--mono); font-size: 12px; width: 260px;
-    outline: none; transition: border-color .15s;
-  }
-  input[type="text"]:focus, input[type="password"]:focus,
-  select:focus, textarea:focus { border-color: var(--accent); }
-  textarea { width: 100%; resize: vertical; min-height: 80px; margin-top: 8px; }
+/* ── BUTTONS ── */
+.btn {
+  display: inline-flex; align-items: center; gap: 7px;
+  padding: 9px 18px; border-radius: 8px; font-size: 13px;
+  font-weight: 600; cursor: pointer; border: none; transition: all .15s;
+  font-family: var(--body);
+}
+.btn-primary { background: var(--accent); color: #fff; }
+.btn-primary:hover { background: var(--accent2); box-shadow: var(--shadow2); }
+.btn-ghost { background: transparent; color: var(--text2); border: 1px solid var(--border); }
+.btn-ghost:hover { border-color: var(--accent); color: var(--accent); background: var(--accentBg); }
+.btn-green { background: var(--green); color: #fff; }
+.btn-green:hover { background: #155c32; }
 
-  /* ── BUTTON ── */
-  .btn {
-    display: inline-flex; align-items: center; gap: 7px;
-    padding: 9px 18px; border-radius: 8px; font-size: 13px;
-    font-weight: 600; cursor: pointer; border: none; transition: all .15s;
-  }
-  .btn-primary {
-    background: var(--accent); color: #fff;
-  }
-  .btn-primary:hover { background: #2563eb; }
-  .btn-ghost {
-    background: transparent; color: var(--muted);
-    border: 1px solid var(--border);
-  }
-  .btn-ghost:hover { color: var(--text); border-color: var(--muted); }
+/* ── ALERTS ── */
+.alert {
+  display: flex; align-items: flex-start; gap: 12px;
+  padding: 14px 16px; border-radius: 9px; margin-bottom: 14px; font-size: 13px;
+}
+.alert-red    { background: var(--redBg);    border: 1px solid #f0c0c0; }
+.alert-yellow { background: var(--yellowBg); border: 1px solid #f0d880; }
+.alert-green  { background: var(--greenBg);  border: 1px solid #b8dfc9; }
+.alert-blue   { background: var(--accentBg); border: 1px solid #b8d0e8; }
+.alert-icon { font-size: 18px; }
 
-  /* ── ALERT BANNER ── */
-  .alert {
-    display: flex; align-items: flex-start; gap: 12px;
-    padding: 14px 16px; border-radius: 8px; margin-bottom: 14px;
-    font-size: 13px;
-  }
-  .alert-red    { background: rgba(239,68,68,.1);  border: 1px solid rgba(239,68,68,.3); }
-  .alert-yellow { background: rgba(245,158,11,.1); border: 1px solid rgba(245,158,11,.3); }
-  .alert-green  { background: rgba(34,197,94,.1);  border: 1px solid rgba(34,197,94,.3); }
-  .alert-icon { font-size: 18px; }
+/* ── DOC EXPORT BOX ── */
+.export-box {
+  background: var(--bg2); border: 1px solid var(--border);
+  border-radius: 10px; padding: 18px; margin-bottom: 14px;
+}
+.export-title {
+  font-family: var(--display); font-size: 17px; font-weight: 700;
+  margin-bottom: 4px; color: var(--text);
+}
+.export-desc { font-size: 12px; color: var(--muted); margin-bottom: 14px; line-height: 1.6; }
+.export-actions { display: flex; gap: 8px; flex-wrap: wrap; }
 
-  /* ── MOBILE HAMBURGER ── */
-  .hamburger {
-    display: none; position: fixed; top: 14px; left: 14px;
-    z-index: 200; background: var(--surface);
-    border: 1px solid var(--border); border-radius: 8px;
-    padding: 8px 10px; cursor: pointer; font-size: 18px;
-  }
-  .overlay {
-    display: none; position: fixed; inset: 0;
-    background: rgba(0,0,0,.6); z-index: 90;
-  }
+/* ── SETTINGS ── */
+.setting-row {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 15px 0; border-bottom: 1px solid var(--border);
+}
+.setting-row:last-child { border-bottom: none; }
+.setting-label { font-size: 13px; font-weight: 600; color: var(--text); }
+.setting-sub { font-size: 11px; color: var(--muted); margin-top: 3px; }
 
-  /* ── SECTION SPACING ── */
-  .section-gap { margin-bottom: 20px; }
-  .mb-4 { margin-bottom: 16px; }
-  .mb-2 { margin-bottom: 8px; }
-  .mt-4 { margin-top: 16px; }
-  .flex-end { display: flex; justify-content: flex-end; gap: 8px; }
+/* ── SECTION SPACING ── */
+.section-gap { margin-bottom: 20px; }
+.mb-4 { margin-bottom: 16px; }
+.mb-2 { margin-bottom: 8px; }
+.mt-4 { margin-top: 16px; }
 
-  /* ── RESPONSIVE ── */
-  @media (max-width: 768px) {
-    .sidebar { transform: translateX(-100%); }
-    .sidebar.open { transform: translateX(0); }
-    .main { margin-left: 0; padding: 70px 14px 60px; }
-    .hamburger { display: flex; }
-    .overlay.open { display: block; }
-    .grid-2, .grid-3, .grid-4 { grid-template-columns: 1fr; }
-    .topbar-date { display: none; }
-    input[type="text"], input[type="password"], select { width: 100%; }
-  }
+/* ── DIVIDER ── */
+.divider { border: none; border-top: 1px solid var(--border); margin: 16px 0; }
+
+/* ── CODE BLOCK ── */
+.code-block {
+  background: var(--bg2); border: 1px solid var(--border);
+  border-radius: 8px; padding: 14px; font-family: var(--mono);
+  font-size: 12px; line-height: 1.9; color: var(--text2);
+}
+
+/* ── MOBILE ── */
+.hamburger {
+  display: none; position: fixed; top: 14px; left: 14px;
+  z-index: 200; background: var(--surface);
+  border: 1px solid var(--border); border-radius: 8px;
+  padding: 8px 10px; cursor: pointer; font-size: 18px;
+  box-shadow: var(--shadow);
+}
+.overlay {
+  display: none; position: fixed; inset: 0;
+  background: rgba(0,0,0,.35); z-index: 90;
+}
+
+/* ── DOCUMENT PREVIEW ── */
+.doc-preview {
+  background: #fff; border: 1px solid var(--border);
+  border-radius: 8px; padding: 28px 32px;
+  font-family: 'Times New Roman', serif;
+  font-size: 13px; line-height: 1.6;
+  max-width: 750px; margin: 0 auto;
+  box-shadow: var(--shadow2);
+}
+.doc-preview h1 { font-size: 16px; text-align: center; margin-bottom: 4px; font-weight: bold; }
+.doc-preview h2 { font-size: 13px; text-align: center; margin-bottom: 16px; font-weight: normal; }
+.doc-preview table { width: 100%; border-collapse: collapse; font-size: 12px; }
+.doc-preview th { border: 1px solid #333; padding: 5px 8px; background: #f0f0f0; font-weight: bold; }
+.doc-preview td { border: 1px solid #555; padding: 5px 8px; }
+.doc-preview .total-row td { font-weight: bold; background: #f8f8f8; }
+.doc-preview .firma-header { font-size: 12px; margin-bottom: 16px; }
+
+@media (max-width: 768px) {
+  .sidebar { transform: translateX(-100%); }
+  .sidebar.open { transform: translateX(0); }
+  .main { margin-left: 0; padding: 70px 14px 60px; }
+  .hamburger { display: flex; }
+  .overlay.open { display: block; }
+  .grid-2, .grid-3, .grid-4 { grid-template-columns: 1fr; }
+  .topbar-date { display: none; }
+  input[type="text"], input[type="password"], select { width: 100%; }
+}
 </style>
 </head>
 <body>
 
-<!-- HAMBURGER mobile -->
 <div class="hamburger" id="ham" onclick="toggleSidebar()">☰</div>
 <div class="overlay" id="overlay" onclick="toggleSidebar()"></div>
 
 <div class="app">
-<!-- ═══════════════════════════════ SIDEBAR ═══════════════════════════════ -->
+<!-- ═══════════════ SIDEBAR ═══════════════ -->
 <nav class="sidebar" id="sidebar">
   <div class="sidebar-logo">
     <div class="logo-text">FiscalBoard</div>
@@ -331,158 +373,105 @@
   </div>
   <div class="nav">
     <div class="nav-section">Principal</div>
-    <div class="nav-item active" onclick="goTo('dashboard')">
-      <span class="nav-icon">📊</span> Dashboard
-    </div>
-    <div class="nav-item" onclick="goTo('firme')">
-      <span class="nav-icon">🏢</span> Firmele mele
-    </div>
+    <div class="nav-item active" onclick="goTo('dashboard')"><span class="nav-icon">📊</span> Dashboard</div>
+    <div class="nav-item" onclick="goTo('firme')"><span class="nav-icon">🏢</span> Firmele mele</div>
     <div class="nav-item" onclick="goTo('calendar')">
       <span class="nav-icon">📅</span> Calendar fiscal
       <span class="nav-badge" id="badge-urgente">0</span>
     </div>
 
     <div class="nav-section">Documente</div>
-    <div class="nav-item" onclick="goTo('facturi')">
-      <span class="nav-icon">🧾</span> Facturi SPV
-    </div>
-    <div class="nav-item" onclick="goTo('bonuri')">
-      <span class="nav-icon">📸</span> Bonuri / Chitanțe
-    </div>
+    <div class="nav-item" onclick="goTo('facturi')"><span class="nav-icon">🧾</span> Facturi SPV</div>
+    <div class="nav-item" onclick="goTo('bonuri')"><span class="nav-icon">📸</span> Bonuri / Chitanțe</div>
+
+    <div class="nav-section">Contabilitate</div>
+    <div class="nav-item" onclick="goTo('registru')"><span class="nav-icon">📒</span> Registru de casă</div>
+    <div class="nav-item" onclick="goTo('jurnal')"><span class="nav-icon">📋</span> Jurnal cumpărări</div>
+    <div class="nav-item" onclick="goTo('fisa')"><span class="nav-icon">📑</span> Fișe de cont</div>
+    <div class="nav-item" onclick="goTo('balanta')"><span class="nav-icon">⚖️</span> Balanță verificare</div>
 
     <div class="nav-section">Analiză</div>
-    <div class="nav-item" onclick="goTo('rapoarte')">
-      <span class="nav-icon">📈</span> Rapoarte
-    </div>
-    <div class="nav-item" onclick="goTo('calcule')">
-      <span class="nav-icon">🧮</span> Calculator fiscal
-    </div>
+    <div class="nav-item" onclick="goTo('rapoarte')"><span class="nav-icon">📈</span> Rapoarte</div>
+    <div class="nav-item" onclick="goTo('calcule')"><span class="nav-icon">🧮</span> Calculator fiscal</div>
 
     <div class="nav-section">Sistem</div>
-    <div class="nav-item" onclick="goTo('setari')">
-      <span class="nav-icon">⚙️</span> Setări
-    </div>
+    <div class="nav-item" onclick="goTo('setari')"><span class="nav-icon">⚙️</span> Setări</div>
   </div>
 </nav>
 
-<!-- ═══════════════════════════════ MAIN ═══════════════════════════════════ -->
+<!-- ═══════════════ MAIN ═══════════════ -->
 <main class="main">
 
-<!-- ── PAGE: DASHBOARD ── -->
+<!-- ── DASHBOARD ── -->
 <div class="page active" id="page-dashboard">
   <div class="topbar">
     <div class="topbar-title">Dashboard</div>
     <div class="topbar-date" id="topbar-date"></div>
   </div>
-
-  <!-- Alerte urgente -->
   <div id="alerte-container"></div>
-
-  <!-- KPI cards -->
-  <div class="grid-4 section-gap" id="kpi-grid">
+  <div class="grid-4 section-gap">
     <div class="card">
-      <div class="card-header">
-        <span class="card-title">Firme active</span>
-        <span class="card-icon">🏢</span>
-      </div>
+      <div class="card-header"><span class="card-title">Firme active</span><span>🏢</span></div>
       <div class="big-num" id="kpi-firme">—</div>
       <div class="big-sub">SRL + PFA</div>
     </div>
     <div class="card">
-      <div class="card-header">
-        <span class="card-title">Scadențe luna asta</span>
-        <span class="card-icon">📅</span>
-      </div>
+      <div class="card-header"><span class="card-title">Scadențe luna asta</span><span>📅</span></div>
       <div class="big-num" id="kpi-scadente">—</div>
-      <div class="big-sub" id="kpi-scadente-sub">declarații de depus</div>
+      <div class="big-sub">declarații de depus</div>
     </div>
     <div class="card">
-      <div class="card-header">
-        <span class="card-title">Documente procesate</span>
-        <span class="card-icon">🧾</span>
-      </div>
+      <div class="card-header"><span class="card-title">Documente procesate</span><span>🧾</span></div>
       <div class="big-num" id="kpi-docs">0</div>
       <div class="big-sub">facturi + bonuri</div>
     </div>
     <div class="card">
-      <div class="card-header">
-        <span class="card-title">TVA de plată est.</span>
-        <span class="card-icon">💰</span>
-      </div>
-      <div class="big-num" id="kpi-tva">—</div>
-      <div class="big-sub">RON (estimat trimestru curent)</div>
+      <div class="card-header"><span class="card-title">Total cheltuieli</span><span>💰</span></div>
+      <div class="big-num" id="kpi-total">0</div>
+      <div class="big-sub">RON · toate firmele</div>
     </div>
   </div>
-
-  <!-- Urmatoarele scadente + Firme summary -->
   <div class="grid-2 section-gap">
     <div class="card">
       <div class="card-header">
         <span class="card-title">Scadențe urgente (14 zile)</span>
         <span class="badge badge-yellow" id="badge-urgente-card">0</span>
       </div>
-      <div id="scadente-urgente-list">
-        <div style="color:var(--muted);font-size:12px;text-align:center;padding:20px">
-          Configurează firmele în Setări pentru a vedea scadențele
-        </div>
-      </div>
+      <div id="scadente-urgente-list"><div style="color:var(--muted);font-size:12px;text-align:center;padding:20px">Configurează firmele în Setări</div></div>
     </div>
     <div class="card">
-      <div class="card-header">
-        <span class="card-title">Firme — sumar rapid</span>
-      </div>
-      <div id="firme-sumar-list">
-        <div style="color:var(--muted);font-size:12px;text-align:center;padding:20px">
-          Nicio firmă configurată — mergi la Setări
-        </div>
-      </div>
+      <div class="card-header"><span class="card-title">Firme — sumar rapid</span></div>
+      <div id="firme-sumar-list"><div style="color:var(--muted);font-size:12px;text-align:center;padding:20px">Nicio firmă configurată</div></div>
     </div>
   </div>
-
-  <!-- Ultimele documente procesate -->
   <div class="card">
     <div class="card-header">
-      <span class="card-title">Ultimele documente procesate</span>
-      <button class="btn btn-ghost" onclick="goTo('facturi')" style="padding:5px 12px;font-size:11px">
-        Vezi toate →
-      </button>
+      <span class="card-title">Ultimele documente</span>
+      <button class="btn btn-ghost" onclick="goTo('facturi')" style="padding:5px 12px;font-size:11px">Vezi toate →</button>
     </div>
     <div class="tbl-wrap">
       <table>
-        <thead>
-          <tr>
-            <th>Data</th><th>Firma</th><th>Furnizor</th>
-            <th>Total</th><th>Categorie</th><th>Sursă</th>
-          </tr>
-        </thead>
-        <tbody id="recent-docs">
-          <tr><td colspan="6" style="color:var(--muted);text-align:center;padding:20px">
-            Niciun document. Procesează facturi SPV sau bonuri fiscale.</td></tr>
-        </tbody>
+        <thead><tr><th>Data</th><th>Firma</th><th>Furnizor</th><th>Total RON</th><th>Categorie</th><th>Sursă</th></tr></thead>
+        <tbody id="recent-docs"><tr><td colspan="6" style="color:var(--muted);text-align:center;padding:20px">Niciun document procesat</td></tr></tbody>
       </table>
     </div>
   </div>
 </div>
 
-<!-- ── PAGE: FIRME ── -->
+<!-- ── FIRME ── -->
 <div class="page" id="page-firme">
   <div class="topbar">
     <div class="topbar-title">Firmele mele</div>
     <button class="btn btn-primary" onclick="goTo('setari')">+ Adaugă firmă</button>
   </div>
-  <div class="grid-3" id="firme-grid">
-    <div class="card" style="border-style:dashed;cursor:pointer;text-align:center;padding:28px" onclick="goTo('setari')">
-      <div style="font-size:28px;margin-bottom:8px">＋</div>
-      <div style="color:var(--muted);font-size:13px">Adaugă firmă nouă</div>
-    </div>
-  </div>
+  <div class="grid-3" id="firme-grid"></div>
 </div>
 
-<!-- ── PAGE: CALENDAR ── -->
+<!-- ── CALENDAR ── -->
 <div class="page" id="page-calendar">
   <div class="topbar">
     <div class="topbar-title">Calendar fiscal 2026</div>
-    <div style="display:flex;gap:8px;align-items:center">
+    <div style="display:flex;gap:8px">
       <select id="cal-filter-firma" onchange="renderCalendar()" style="width:160px">
         <option value="">Toate firmele</option>
       </select>
@@ -494,37 +483,23 @@
   <div id="calendar-content"></div>
 </div>
 
-<!-- ── PAGE: FACTURI ── -->
+<!-- ── FACTURI ── -->
 <div class="page" id="page-facturi">
-  <div class="topbar">
-    <div class="topbar-title">Facturi e-Factura SPV</div>
-  </div>
-
-  <div class="alert alert-yellow mb-4">
+  <div class="topbar"><div class="topbar-title">Facturi e-Factura SPV</div></div>
+  <div class="alert alert-blue mb-4">
     <span class="alert-icon">📥</span>
-    <div>
-      <strong>Cum procesezi facturile SPV?</strong><br>
-      Descarcă XML-urile din SPV ANAF → rulează <code>python3 procesor_facturi_anaf.py</code> pe Mac →
-      importă CSV-ul în Google Sheets → copiază datele aici cu butonul de mai jos.
-    </div>
+    <div><strong>Cum procesezi facturile SPV?</strong><br>
+    Descarcă XML-urile din SPV ANAF → rulează <code>python3 procesor_facturi_anaf.py</code> → importă CSV-ul mai jos.</div>
   </div>
-
   <div class="card mb-4">
-    <div class="card-header">
-      <span class="card-title">Importă CSV din Modulul 1</span>
-    </div>
-    <div style="display:flex;gap:10px;align-items:flex-end;flex-wrap:wrap">
-      <div>
-        <div style="font-size:11px;color:var(--muted);margin-bottom:4px">Lipește conținut CSV (delimiter ;)</div>
-        <textarea id="csv-facturi-input" rows="4" placeholder="FIRMA_DESTINATARA;NR_FACTURA;DATA_EMITERE;FURNIZOR;...&#10;AGRIQUEST SRL;FDB123;2026-01-15;Digi Romania SA;..."></textarea>
-      </div>
-    </div>
+    <div class="card-header"><span class="card-title">Importă CSV din Modulul 1</span></div>
+    <textarea id="csv-facturi-input" rows="4" placeholder="FIRMA_DESTINATARA;NR_FACTURA;DATA_EMITERE;FURNIZOR;BAZA_IMPOZABILA_RON;TVA_RON;TOTAL_CU_TVA_RON;CATEGORIE_CHELTUIALA;VERIFICARE_TVA"></textarea>
     <div style="display:flex;gap:8px;margin-top:10px">
-      <button class="btn btn-primary" onclick="importFacturi()">📥 Importă facturi</button>
-      <button class="btn btn-ghost" onclick="loadDemoFacturi()">Demo (date exemplu)</button>
+      <button class="btn btn-primary" onclick="importFacturi()">📥 Importă</button>
+      <button class="btn btn-ghost" onclick="loadDemoFacturi()">Demo date</button>
+      <button class="btn btn-ghost" onclick="exportExcelFacturi()">📊 Export Excel</button>
     </div>
   </div>
-
   <div class="card">
     <div class="card-header">
       <span class="card-title">Facturi procesate</span>
@@ -532,124 +507,176 @@
     </div>
     <div class="tbl-wrap">
       <table>
-        <thead>
-          <tr>
-            <th>Data</th><th>Firma</th><th>Furnizor</th>
-            <th>Nr. factură</th><th>Total RON</th><th>TVA</th>
-            <th>Categorie</th><th>Verificare</th>
-          </tr>
-        </thead>
-        <tbody id="facturi-table">
-          <tr><td colspan="8" style="color:var(--muted);text-align:center;padding:20px">Nicio factură importată</td></tr>
-        </tbody>
+        <thead><tr><th>Data</th><th>Firma</th><th>Furnizor</th><th>Nr. factură</th><th>Bază imp.</th><th>TVA</th><th>Total</th><th>Categorie</th><th>OK</th></tr></thead>
+        <tbody id="facturi-table"><tr><td colspan="9" style="color:var(--muted);text-align:center;padding:20px">Nicio factură importată</td></tr></tbody>
       </table>
     </div>
   </div>
 </div>
 
-<!-- ── PAGE: BONURI ── -->
+<!-- ── BONURI ── -->
 <div class="page" id="page-bonuri">
-  <div class="topbar">
-    <div class="topbar-title">Bonuri fiscale &amp; Chitanțe</div>
-  </div>
-
+  <div class="topbar"><div class="topbar-title">Bonuri fiscale &amp; Chitanțe</div></div>
   <div class="grid-2 section-gap">
-    <!-- Varianta A: Un bon imediat -->
     <div class="card">
       <div class="card-header">
         <span class="card-title">📸 Procesare bon imediat (AI)</span>
-        <span class="badge badge-blue">Modul 2</span>
+        <span class="badge badge-blue">Claude Vision</span>
       </div>
       <div class="upload-zone" onclick="document.getElementById('file-input').click()">
         <input type="file" id="file-input" accept="image/*,.pdf" onchange="processBon(event)">
         <div class="upload-icon">📷</div>
         <div class="upload-title">Fotografiază bonul</div>
-        <div class="upload-sub">JPG, PNG, HEIC de pe iPhone · PDF</div>
-        <div class="upload-sub" style="margin-top:4px;color:var(--accent)">Tap pentru a selecta</div>
+        <div class="upload-sub">JPG, PNG, HEIC · PDF</div>
+        <div class="upload-sub" style="margin-top:4px;color:var(--accent);font-weight:600">Tap pentru a selecta</div>
       </div>
-
       <div style="margin-top:12px">
         <label style="font-size:11px;color:var(--muted);display:block;margin-bottom:4px">Firma aferentă</label>
-        <select id="bon-firma-select" style="width:100%">
-          <option value="">— Selectează firma —</option>
-        </select>
+        <select id="bon-firma-select" style="width:100%"><option value="">— Selectează firma —</option></select>
       </div>
-
-      <div class="loader" id="ocr-loader">
-        <div class="spinner"></div>
-        Claude Vision procesează imaginea...
-      </div>
-
+      <div class="loader" id="ocr-loader"><div class="spinner"></div>Claude Vision procesează...</div>
       <div class="result-box" id="ocr-result"></div>
     </div>
-
-    <!-- Varianta B: Instructiuni batch -->
     <div class="card">
       <div class="card-header">
-        <span class="card-title">📦 Procesare batch (săptămânal)</span>
+        <span class="card-title">📦 Procesare batch (Mac)</span>
         <span class="badge badge-green">Recomandat</span>
       </div>
-      <div style="font-size:13px;color:var(--muted);line-height:1.8;margin-bottom:16px">
-        Pentru mai multe bonuri odată, rulează scriptul pe Mac:
-      </div>
-      <div style="background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:14px;font-family:var(--mono);font-size:12px;line-height:1.9">
-        <div style="color:var(--muted)"># Un folder per firmă:</div>
-        <div>mkdir -p bonuri/AGRIQUEST_SRL</div>
-        <div style="color:var(--muted);margin-top:8px"># Copiază bonurile fotografiate:</div>
-        <div style="color:#a78bfa">python3 procesor_bonuri_fiscale.py \</div>
-        <div style="color:#a78bfa">&nbsp;&nbsp;--batch ./bonuri/AGRIQUEST_SRL/ \</div>
-        <div style="color:#a78bfa">&nbsp;&nbsp;AGRIQUEST_SRL</div>
-        <div style="color:var(--muted);margin-top:8px"># Sau toate firmele simultan:</div>
+      <div class="code-block">
+        <div style="color:var(--muted)"># Batch săptămânal per firmă:</div>
+        <div style="color:var(--accent)">python3 procesor_bonuri_fiscale.py \</div>
+        <div style="color:var(--accent)">&nbsp;&nbsp;--batch ./bonuri/AGRIQUEST_SRL/ \</div>
+        <div style="color:var(--accent)">&nbsp;&nbsp;AGRIQUEST_SRL</div>
+        <div style="color:var(--muted);margin-top:8px"># Toate firmele simultan:</div>
         <div style="color:var(--green)">python3 procesor_bonuri_fiscale.py --toate</div>
       </div>
-      <div style="margin-top:16px;font-size:12px;color:var(--muted)">
-        Importă CSV-ul rezultat mai jos:
-      </div>
-      <div style="display:flex;gap:8px;margin-top:8px">
-        <button class="btn btn-primary" onclick="document.getElementById('bon-csv-input').click()">
-          📥 Importă CSV bonuri
-        </button>
+      <div style="display:flex;gap:8px;margin-top:12px">
+        <button class="btn btn-primary" onclick="document.getElementById('bon-csv-input').click()">📥 Importă CSV bonuri</button>
         <input type="file" id="bon-csv-input" accept=".csv" style="display:none" onchange="importBonuriCSV(event)">
         <button class="btn btn-ghost" onclick="loadDemoBonuri()">Demo</button>
       </div>
     </div>
   </div>
-
-  <!-- Tabel bonuri -->
   <div class="card">
     <div class="card-header">
       <span class="card-title">Bonuri procesate</span>
-      <span class="badge badge-blue" id="bonuri-count">0</span>
+      <div style="display:flex;gap:8px;align-items:center">
+        <span class="badge badge-blue" id="bonuri-count">0</span>
+        <button class="btn btn-ghost" onclick="exportExcelBonuri()" style="padding:5px 10px;font-size:11px">📊 Excel</button>
+      </div>
     </div>
     <div class="tbl-wrap">
       <table>
-        <thead>
-          <tr>
-            <th>Data</th><th>Firma</th><th>Furnizor</th>
-            <th>Total RON</th><th>TVA</th><th>Plată</th>
-            <th>Categorie</th><th>Calitate</th>
-          </tr>
-        </thead>
-        <tbody id="bonuri-table">
-          <tr><td colspan="8" style="color:var(--muted);text-align:center;padding:20px">Niciun bon importat</td></tr>
-        </tbody>
+        <thead><tr><th>Data</th><th>Firma</th><th>Furnizor</th><th>Total</th><th>TVA</th><th>Plată</th><th>Categorie</th><th>Calitate</th></tr></thead>
+        <tbody id="bonuri-table"><tr><td colspan="8" style="color:var(--muted);text-align:center;padding:20px">Niciun bon importat</td></tr></tbody>
       </table>
     </div>
   </div>
 </div>
 
-<!-- ── PAGE: RAPOARTE ── -->
+<!-- ── REGISTRU DE CASĂ ── -->
+<div class="page" id="page-registru">
+  <div class="topbar">
+    <div class="topbar-title">Registru de casă</div>
+    <div style="display:flex;gap:8px">
+      <select id="reg-firma" onchange="renderRegistru()" style="width:170px">
+        <option value="">— Alege firma —</option>
+      </select>
+      <select id="reg-luna" onchange="renderRegistru()" style="width:130px">
+        <option value="">Luna curentă</option>
+      </select>
+      <button class="btn btn-primary" onclick="exportRegistruPDF()">📄 PDF</button>
+      <button class="btn btn-ghost" onclick="exportRegistruExcel()">📊 Excel</button>
+    </div>
+  </div>
+  <div class="alert alert-blue mb-4">
+    <span class="alert-icon">ℹ️</span>
+    <div>Registrul de casă include automat <strong>bonurile cu plată NUMERAR</strong> din modulul Bonuri. Format conform OMF 3512/2008.</div>
+  </div>
+  <div id="registru-preview"></div>
+</div>
+
+<!-- ── JURNAL CUMPĂRĂRI ── -->
+<div class="page" id="page-jurnal">
+  <div class="topbar">
+    <div class="topbar-title">Jurnal de cumpărări</div>
+    <div style="display:flex;gap:8px">
+      <select id="jurn-firma" onchange="renderJurnal()" style="width:170px">
+        <option value="">— Alege firma —</option>
+      </select>
+      <select id="jurn-luna" onchange="renderJurnal()" style="width:130px">
+        <option value="">Luna curentă</option>
+      </select>
+      <button class="btn btn-primary" onclick="exportJurnalPDF()">📄 PDF</button>
+      <button class="btn btn-ghost" onclick="exportJurnalExcel()">📊 Excel</button>
+    </div>
+  </div>
+  <div class="alert alert-blue mb-4">
+    <span class="alert-icon">ℹ️</span>
+    <div>Jurnalul de cumpărări include <strong>toate facturile SPV</strong>. Format conform legislației TVA — D394. Contul implicit furnizori: 401.</div>
+  </div>
+  <div id="jurnal-preview"></div>
+</div>
+
+<!-- ── FIȘE DE CONT ── -->
+<div class="page" id="page-fisa">
+  <div class="topbar">
+    <div class="topbar-title">Fișe de cont</div>
+    <div style="display:flex;gap:8px">
+      <select id="fisa-firma" onchange="renderFisa()" style="width:170px">
+        <option value="">— Alege firma —</option>
+      </select>
+      <select id="fisa-cont" onchange="renderFisa()" style="width:130px">
+        <option value="401">401 — Furnizori</option>
+        <option value="531">531 — Casa</option>
+        <option value="628">628 — Alte serv.</option>
+        <option value="604">604 — Materiale</option>
+        <option value="605">605 — Energie</option>
+        <option value="626">626 — Poștă/Tele.</option>
+        <option value="681">681 — Amortizare</option>
+      </select>
+      <button class="btn btn-primary" onclick="exportFisaPDF()">📄 PDF</button>
+      <button class="btn btn-ghost" onclick="exportFisaExcel()">📊 Excel</button>
+    </div>
+  </div>
+  <div id="fisa-preview"></div>
+</div>
+
+<!-- ── BALANȚĂ ── -->
+<div class="page" id="page-balanta">
+  <div class="topbar">
+    <div class="topbar-title">Balanță de verificare</div>
+    <div style="display:flex;gap:8px">
+      <select id="bal-firma" onchange="renderBalanta()" style="width:170px">
+        <option value="">— Alege firma —</option>
+      </select>
+      <select id="bal-luna" onchange="renderBalanta()" style="width:130px">
+        <option value="">Luna curentă</option>
+      </select>
+      <button class="btn btn-primary" onclick="exportBalantaPDF()">📄 PDF</button>
+      <button class="btn btn-ghost" onclick="exportBalantaExcel()">📊 Excel</button>
+    </div>
+  </div>
+  <div class="alert alert-yellow mb-4">
+    <span class="alert-icon">⚠️</span>
+    <div><strong>Notă importantă:</strong> Balanța generată este o <strong>estimare orientativă</strong> bazată pe documentele introduse.
+    Nu înlocuiește balanța contabilă oficială certificată de un expert contabil.
+    Folosește-o pentru verificare internă și urmărire.</div>
+  </div>
+  <div id="balanta-preview"></div>
+</div>
+
+<!-- ── RAPOARTE ── -->
 <div class="page" id="page-rapoarte">
   <div class="topbar">
     <div class="topbar-title">Rapoarte consolidate</div>
-    <button class="btn btn-primary" onclick="exportRaport()">⬇ Export CSV</button>
+    <button class="btn btn-primary" onclick="exportRaportCSV()">⬇ Export CSV</button>
   </div>
-
   <div class="grid-3 section-gap">
     <div class="card">
       <div class="card-header"><span class="card-title">Total cheltuieli</span></div>
       <div class="big-num" id="rap-total">0 RON</div>
-      <div class="big-sub">toate firmele · toate documentele</div>
+      <div class="big-sub">toate firmele</div>
     </div>
     <div class="card">
       <div class="card-header"><span class="card-title">TVA deductibil</span></div>
@@ -657,54 +684,41 @@
       <div class="big-sub">din facturi + bonuri</div>
     </div>
     <div class="card">
-      <div class="card-header"><span class="card-title">Documente procesate</span></div>
+      <div class="card-header"><span class="card-title">Documente</span></div>
       <div class="big-num" id="rap-docs">0</div>
-      <div class="big-sub">facturi SPV + bonuri fiscale</div>
+      <div class="big-sub">procesate total</div>
     </div>
   </div>
-
   <div class="grid-2 section-gap">
-    <!-- Top categorii -->
     <div class="card">
       <div class="card-header"><span class="card-title">Cheltuieli pe categorii</span></div>
       <div id="rap-categorii"></div>
     </div>
-    <!-- Per firma -->
     <div class="card">
       <div class="card-header"><span class="card-title">Total per firmă</span></div>
       <div id="rap-firme"></div>
     </div>
   </div>
-
   <div class="card">
     <div class="card-header">
-      <span class="card-title">Toate documentele — vedere consolidată</span>
+      <span class="card-title">Toate documentele</span>
       <select id="rap-filter-firma" onchange="renderRaport()" style="width:160px">
         <option value="">Toate firmele</option>
       </select>
     </div>
     <div class="tbl-wrap">
       <table>
-        <thead>
-          <tr>
-            <th>Data</th><th>Firma</th><th>Sursă</th><th>Furnizor</th>
-            <th>Bază imp.</th><th>TVA</th><th>Total</th><th>Categorie</th>
-          </tr>
-        </thead>
+        <thead><tr><th>Data</th><th>Firma</th><th>Sursă</th><th>Furnizor</th><th>Bază imp.</th><th>TVA</th><th>Total</th><th>Categorie</th></tr></thead>
         <tbody id="rap-table"></tbody>
       </table>
     </div>
   </div>
 </div>
 
-<!-- ── PAGE: CALCULATOR ── -->
+<!-- ── CALCULATOR ── -->
 <div class="page" id="page-calcule">
-  <div class="topbar">
-    <div class="topbar-title">Calculator fiscal 2026</div>
-  </div>
-
+  <div class="topbar"><div class="topbar-title">Calculator fiscal 2026</div></div>
   <div class="grid-2">
-    <!-- Calculator micro -->
     <div class="card">
       <div class="card-header">
         <span class="card-title">🏭 SRL Microîntreprindere</span>
@@ -712,30 +726,23 @@
       </div>
       <div style="display:flex;flex-direction:column;gap:12px">
         <div>
-          <label style="font-size:11px;color:var(--muted);display:block;margin-bottom:4px">
-            Cifră de afaceri trimestrială (RON)
-          </label>
+          <label style="font-size:11px;color:var(--muted);display:block;margin-bottom:4px">Cifră de afaceri trimestrială (RON)</label>
           <input type="text" id="micro-ca" placeholder="ex: 75000" oninput="calcMicro()">
         </div>
-        <div id="micro-result" style="background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:14px;display:none">
+        <div id="micro-result" style="background:var(--bg2);border:1px solid var(--border);border-radius:8px;padding:14px;display:none">
           <div class="result-row"><span class="result-key">Cotă aplicabilă</span><span class="result-val" id="m-cota">—</span></div>
           <div class="result-row"><span class="result-key">Impozit micro</span><span class="result-val" id="m-imp">—</span></div>
-          <div class="result-row"><span class="result-key">Termen plată</span><span class="result-val" id="m-term">25 ale lunii urm. trim.</span></div>
           <div class="result-row" style="padding-top:8px;margin-top:8px;border-top:1px solid var(--border)">
-            <span class="result-key">Bonif. 3% (dacă platești la timp)</span>
+            <span class="result-key">Bonif. 3% (plătești până 25 ian/apr/iul/oct)</span>
             <span class="result-val" id="m-bonif" style="color:var(--green)">—</span>
           </div>
         </div>
-        <div style="font-size:11px;color:var(--muted);line-height:1.6">
-          Cote 2026 (OUG 8/2026):<br>
-          • 1% pentru CA ≤ 60.000 EUR (~300.000 RON)<br>
-          • 3% pentru CA 60.001–250.000 EUR<br>
-          • Condiție: min. 1 angajat cu normă întreagă
+        <div style="font-size:11px;color:var(--muted);line-height:1.7;background:var(--bg2);padding:10px;border-radius:7px">
+          Cote 2026: 1% (CA ≤ 60.000 EUR) · 3% (CA 60–250k EUR)<br>
+          Condiție: min. 1 angajat cu normă întreagă
         </div>
       </div>
     </div>
-
-    <!-- Calculator PFA -->
     <div class="card">
       <div class="card-header">
         <span class="card-title">👤 PFA sistem real</span>
@@ -750,938 +757,665 @@
           <label style="font-size:11px;color:var(--muted);display:block;margin-bottom:4px">Cheltuieli deductibile (RON)</label>
           <input type="text" id="pfa-chelt" placeholder="ex: 20000" oninput="calcPFA()">
         </div>
-        <div id="pfa-result" style="background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:14px;display:none">
+        <div id="pfa-result" style="background:var(--bg2);border:1px solid var(--border);border-radius:8px;padding:14px;display:none">
           <div class="result-row"><span class="result-key">Venit net</span><span class="result-val" id="p-net">—</span></div>
           <div class="result-row"><span class="result-key">CAS 25%</span><span class="result-val" id="p-cas">—</span></div>
           <div class="result-row"><span class="result-key">CASS 10%</span><span class="result-val" id="p-cass">—</span></div>
-          <div class="result-row"><span class="result-key">Bază impozit (net−CAS−CASS)</span><span class="result-val" id="p-baza">—</span></div>
           <div class="result-row"><span class="result-key">Impozit venit 10%</span><span class="result-val" id="p-imp">—</span></div>
           <div class="result-row" style="padding-top:8px;margin-top:8px;border-top:1px solid var(--border)">
-            <span class="result-key" style="font-weight:600">TOTAL TAXE</span>
+            <span class="result-key" style="font-weight:700">TOTAL TAXE</span>
             <span class="result-val" id="p-total" style="color:var(--red);font-weight:700">—</span>
           </div>
           <div class="result-row">
-            <span class="result-key">Venit net după taxe</span>
-            <span class="result-val" id="p-ramas" style="color:var(--green)">—</span>
+            <span class="result-key">Rămâne net</span>
+            <span class="result-val" id="p-ramas" style="color:var(--green);font-weight:700">—</span>
           </div>
-        </div>
-        <div style="font-size:11px;color:var(--muted);line-height:1.6">
-          Plafoane CAS 2026 (salariu minim 4.050 lei):<br>
-          • Sub 48.600 lei venit net → CAS = 0<br>
-          • 48.600–97.200 lei → CAS din 48.600 lei<br>
-          • Peste 97.200 lei → CAS din 97.200 lei<br>
-          CASS plafonat la 243.000 lei (60 × salar. min.)
         </div>
       </div>
     </div>
   </div>
 </div>
 
-<!-- ── PAGE: SETARI ── -->
+<!-- ── SETĂRI ── -->
 <div class="page" id="page-setari">
   <div class="topbar">
     <div class="topbar-title">Setări</div>
     <button class="btn btn-primary" onclick="saveSettings()">💾 Salvează</button>
   </div>
-
-  <!-- API Key -->
   <div class="card mb-4">
-    <div class="card-header">
-      <span class="card-title">🤖 Claude AI — cheie API</span>
-      <span class="badge badge-yellow">Necesar pentru OCR bonuri</span>
-    </div>
+    <div class="card-header"><span class="card-title">🤖 Claude AI — cheie API</span><span class="badge badge-yellow">Pentru OCR bonuri</span></div>
     <div class="setting-row">
-      <div>
-        <div class="setting-label">Anthropic API Key</div>
-        <div class="setting-sub">Obține de la console.anthropic.com · ~0.003 USD per bon</div>
-      </div>
+      <div><div class="setting-label">Anthropic API Key</div><div class="setting-sub">console.anthropic.com · ~0.003 USD per bon</div></div>
       <input type="password" id="set-api-key" placeholder="sk-ant-...">
     </div>
   </div>
-
-  <!-- Firme -->
   <div class="card mb-4">
     <div class="card-header">
       <span class="card-title">🏢 Configurare firme</span>
-      <button class="btn btn-ghost" onclick="addFirmaRow()" style="padding:5px 12px;font-size:11px">+ Adaugă</button>
+      <button class="btn btn-ghost" onclick="addFirmaRow()" style="padding:5px 12px;font-size:11px">+ Adaugă firmă</button>
     </div>
     <div id="firme-settings-list"></div>
   </div>
-
-  <!-- Google Sheets -->
-  <div class="card mb-4">
-    <div class="card-header">
-      <span class="card-title">📊 Google Sheets (opțional)</span>
-      <span class="badge badge-green">Sync automat</span>
-    </div>
-    <div class="setting-row">
-      <div>
-        <div class="setting-label">Sheet ID</div>
-        <div class="setting-sub">Din URL: docs.google.com/spreadsheets/d/<strong>SHEET_ID</strong>/edit</div>
-      </div>
-      <input type="text" id="set-sheet-id" placeholder="1BxiMVs0XRA5nFMdKvBdBZjgmUUqptlbs74OgVE2upms">
-    </div>
-    <div class="setting-row">
-      <div>
-        <div class="setting-label">Partajare publică</div>
-        <div class="setting-sub">Setează sheet-ul pe "Oricine cu link poate vizualiza" pentru citire automată</div>
-      </div>
-      <a href="https://support.google.com/docs/answer/183965" target="_blank"
-         class="btn btn-ghost" style="padding:6px 12px;font-size:11px;text-decoration:none">
-        Instrucțiuni →
-      </a>
-    </div>
-  </div>
-
-  <!-- Despre -->
   <div class="card">
     <div class="card-header"><span class="card-title">ℹ️ Despre aplicație</span></div>
-    <div style="font-size:13px;color:var(--muted);line-height:1.8">
-      <strong style="color:var(--text)">FiscalBoard România · v1.0</strong><br>
-      Sistem de management fiscal pentru firme mici și PFA-uri.<br><br>
-      <strong style="color:var(--text)">Module incluse:</strong><br>
-      ✅ Modul 1 — Procesare facturi e-Factura SPV (XML CIUS-RO)<br>
-      ✅ Modul 2 — OCR bonuri fiscale cu Claude Vision AI<br>
-      ✅ Modul 3 — Calendar fiscal 2026 cu alerte (date verificate ANAF)<br>
-      ✅ Modul 4 — Dashboard consolidat toate firmele (această aplicație)<br><br>
-      <strong style="color:var(--text)">Date persistente:</strong> Salvate local în browser (localStorage).
-      Exportă periodic cu butonul CSV.<br><br>
-      <strong style="color:var(--text)">Surse date fiscale verificate:</strong>
-      iSpv.ro · Ordin MF 2036/2025 · ANAF oficial · StartupCafe.ro
+    <div style="font-size:13px;color:var(--text2);line-height:1.8">
+      <strong>FiscalBoard România · v2.0</strong> — Temă ivoire<br><br>
+      ✅ Dashboard + Calendar fiscal 2026 (date verificate ANAF)<br>
+      ✅ Facturi SPV (XML CIUS-RO) + Bonuri fiscale (Claude Vision)<br>
+      ✅ Registru de casă · Jurnal cumpărări · Fișe de cont · Balanță<br>
+      ✅ Export PDF (print browser) + Excel (.xlsx)<br><br>
+      <span style="color:var(--muted);font-size:11px">Date salvate local în browser. Exportă periodic cu butoanele CSV/Excel.</span>
     </div>
   </div>
 </div>
 
 </main>
-</div><!-- /app -->
+</div>
 
 <script>
-// ═══════════════════════════════════════════════════════════
+// ════════════════════════════════════════════
 // STATE
-// ═══════════════════════════════════════════════════════════
-const STATE = {
-  firme: [],
-  facturi: [],
-  bonuri: [],
-  apiKey: '',
-  sheetId: '',
-};
+// ════════════════════════════════════════════
+const STATE = { firme:[], facturi:[], bonuri:[], apiKey:'', sheetId:'' };
 
-// ═══════════════════════════════════════════════════════════
-// PERSISTENTA
-// ═══════════════════════════════════════════════════════════
-function saveState() {
-  try {
-    localStorage.setItem('fiscalboard_state', JSON.stringify(STATE));
-  } catch(e) { console.warn('Storage:', e); }
-}
-function loadState() {
-  try {
-    const s = localStorage.getItem('fiscalboard_state');
-    if (s) Object.assign(STATE, JSON.parse(s));
-  } catch(e) {}
-}
+function saveState() { try { localStorage.setItem('fb2_state', JSON.stringify(STATE)); } catch(e){} }
+function loadState()  { try { const s=localStorage.getItem('fb2_state'); if(s) Object.assign(STATE,JSON.parse(s)); } catch(e){} }
 
-// ═══════════════════════════════════════════════════════════
+// ════════════════════════════════════════════
 // NAVIGARE
-// ═══════════════════════════════════════════════════════════
+// ════════════════════════════════════════════
 function goTo(page) {
-  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
-  document.querySelectorAll('.nav-item').forEach(i => i.classList.remove('active'));
-  document.getElementById('page-' + page).classList.add('active');
-  document.querySelectorAll('.nav-item').forEach(i => {
-    if (i.getAttribute('onclick') && i.getAttribute('onclick').includes("'" + page + "'"))
-      i.classList.add('active');
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(i=>i.classList.remove('active'));
+  document.getElementById('page-'+page).classList.add('active');
+  document.querySelectorAll('.nav-item').forEach(i=>{
+    if(i.getAttribute('onclick')&&i.getAttribute('onclick').includes("'"+page+"'")) i.classList.add('active');
   });
-  // refresh page-specific content
-  if (page === 'dashboard') renderDashboard();
-  if (page === 'calendar')  renderCalendar();
-  if (page === 'firme')     renderFirme();
-  if (page === 'rapoarte')  renderRaport();
-  if (page === 'setari')    renderSetari();
-  // close mobile sidebar
+  const renders = {
+    dashboard: renderDashboard, calendar: renderCalendar, firme: renderFirme,
+    rapoarte: renderRaport, setari: renderSetari,
+    registru: ()=>{ populateDocSelects(); renderRegistru(); },
+    jurnal:   ()=>{ populateDocSelects(); renderJurnal(); },
+    fisa:     ()=>{ populateDocSelects(); renderFisa(); },
+    balanta:  ()=>{ populateDocSelects(); renderBalanta(); },
+  };
+  if(renders[page]) renders[page]();
   document.getElementById('sidebar').classList.remove('open');
   document.getElementById('overlay').classList.remove('open');
 }
-
 function toggleSidebar() {
   document.getElementById('sidebar').classList.toggle('open');
   document.getElementById('overlay').classList.toggle('open');
 }
 
-// ═══════════════════════════════════════════════════════════
-// CALENDAR FISCAL 2026
-// ═══════════════════════════════════════════════════════════
-const ZILE_LIBERE = new Set([
-  '2026-01-01','2026-01-02','2026-01-26',
-  '2026-04-10','2026-04-12','2026-04-13',
-  '2026-05-01','2026-05-31','2026-06-01',
-  '2026-08-15','2026-08-17','2026-11-30',
-  '2026-12-01','2026-12-25','2026-12-26','2026-12-28',
-]);
-
-function nextWorkday(y, m, d) {
-  let dt = new Date(y, m - 1, d);
-  while (dt.getDay() === 0 || dt.getDay() === 6 ||
-         ZILE_LIBERE.has(dt.toISOString().slice(0,10))) {
-    dt.setDate(dt.getDate() + 1);
-  }
+// ════════════════════════════════════════════
+// CALENDAR FISCAL
+// ════════════════════════════════════════════
+const ZILE_LIBERE = new Set(['2026-01-01','2026-01-02','2026-04-10','2026-04-12','2026-04-13','2026-05-01','2026-05-31','2026-06-01','2026-08-15','2026-11-30','2026-12-01','2026-12-25','2026-12-26']);
+function nextWorkday(y,m,d) {
+  let dt=new Date(y,m-1,d);
+  while(dt.getDay()===0||dt.getDay()===6||ZILE_LIBERE.has(dt.toISOString().slice(0,10))) dt.setDate(dt.getDate()+1);
   return dt.toISOString().slice(0,10);
 }
-
-function genScadente(firma) {
-  const { nume, tip, tva, periodaTva, angajati, impozitare } = firma;
-  const scad = [];
-
-  const add = (dataStr, decl, desc, nota='') => {
-    scad.push({ firma: nume, data: dataStr, declaratie: decl, descriere: desc, nota, status: 'NEPROCESATA' });
-  };
-
-  // Declaratie Unica PFA — 25 mai 2026 (sursa: ANAF oficial)
-  if (tip === 'PFA') {
-    add('2026-05-25', 'D212 — Declarație Unică PFA', 'Impozit 10% + CAS + CASS pentru 2025',
-        'Termen: 25 mai 2026 · Bonificație 3% dacă plătești până pe 15 apr!');
-    add('2026-04-15', '⭐ Bonificație 3% (opțional)', 'Depune D212 + plătește impozitul azi → -3%',
-        'OUG 8/2026 · reducere 3% din impozitul pe venit (NU și CAS/CASS)');
+function genScadente(f) {
+  const s=[]; const add=(data,decl,desc,nota='')=>s.push({firma:f.nume,data,declaratie:decl,descriere:desc,nota});
+  if(f.tip==='PFA'){
+    add('2026-04-15','⭐ Bonificație 3% PFA (opțional)','Depune D212 + plătește impozitul → -3%','OUG 8/2026');
+    add('2026-05-25','D212 — Declarație Unică PFA','Impozit 10% + CAS + CASS pentru 2025','Termen: 25 mai 2026');
   }
-
-  // TVA trimestrial — D300 termen 25, D394 termen 30 (verificat iSpv.ro)
-  if (tva && periodaTva === 'trimestrial') {
-    [
-      [1,'T4 2025 (oct-dec)'], [4,'T1 2026 (ian-mar)'],
-      [7,'T2 2026 (apr-iun)'], [10,'T3 2026 (iul-sep)'],
-    ].forEach(([m, ref]) => {
-      add(nextWorkday(2026, m, 25), 'D300 — Decont TVA trimestrial', `TVA ${ref}`);
-      add(nextWorkday(2026, m, 30), 'D394 — Declarație informativă trim.',
-          `Livrări/achiziții naționale ${ref}`, 'ATENȚIE: termen 30 (NU 25!) · sursa iSpv.ro');
+  if(f.tva&&f.periodaTva==='trimestrial'){
+    [[1,'T4 2025'],[4,'T1 2026'],[7,'T2 2026'],[10,'T3 2026']].forEach(([m,ref])=>{
+      add(nextWorkday(2026,m,25),'D300 — Decont TVA trimestrial','TVA '+ref);
+      add(nextWorkday(2026,m,30),'D394 — Declarație informativă','Livrări/achiziții '+ref,'Termen 30, nu 25!');
     });
   }
-
-  // TVA lunar
-  if (tva && periodaTva === 'lunar') {
-    [[1,'dec 2025'],[2,'ian 2026'],[3,'feb 2026'],[4,'mar 2026'],
-     [5,'apr 2026'],[6,'mai 2026'],[7,'iun 2026'],[8,'iul 2026'],
-     [9,'aug 2026'],[10,'sep 2026'],[11,'oct 2026'],[12,'nov 2026']
-    ].forEach(([m, ref]) => {
-      add(nextWorkday(2026, m, 25), 'D300 — Decont TVA lunar', `TVA ${ref}`);
-      add(nextWorkday(2026, m, 25), 'D394 — Decl. informativă lunară', `Livrări/achiziții ${ref}`);
+  if(f.tva&&f.periodaTva==='lunar'){
+    [[1,'dec 2025'],[2,'ian'],[3,'feb'],[4,'mar'],[5,'apr'],[6,'mai'],[7,'iun'],[8,'iul'],[9,'aug'],[10,'sep'],[11,'oct'],[12,'nov']].forEach(([m,ref])=>{
+      add(nextWorkday(2026,m,25),'D300 — Decont TVA lunar','TVA '+ref);
     });
   }
-
-  // D112 cu angajati
-  if (angajati) {
-    [[1,'dec 2025'],[2,'ian 2026'],[3,'feb 2026'],[4,'mar 2026'],
-     [5,'apr 2026'],[6,'mai 2026'],[7,'iun 2026'],[8,'iul 2026'],
-     [9,'aug 2026'],[10,'sep 2026'],[11,'oct 2026'],[12,'nov 2026']
-    ].forEach(([m, ref]) => {
-      add(nextWorkday(2026, m, 25), 'D112 — Contribuții sociale', `Salarii ${ref}`);
+  if(f.angajati){
+    [[1,'dec 2025'],[2,'ian'],[3,'feb'],[4,'mar'],[5,'apr'],[6,'mai'],[7,'iun'],[8,'iul'],[9,'aug'],[10,'sep'],[11,'oct'],[12,'nov']].forEach(([m,ref])=>{
+      add(nextWorkday(2026,m,25),'D112 — Contribuții sociale','Salarii '+ref);
     });
-    add(nextWorkday(2026, 3, 2), 'D205 — Rețineri la sursă anual 2025',
-        'Declarație anuală impozit reținut la sursă', 'Termen: 2 martie 2026 · sursa iSpv.ro');
+    add('2026-03-02','D205 — Rețineri la sursă 2025','Declarație anuală','Termen: 2 martie 2026');
   }
-
-  // Impozit micro
-  if (tip === 'SRL' && impozitare === 'micro') {
-    [[1,'T4 2025'],[4,'T1 2026'],[7,'T2 2026'],[10,'T3 2026']].forEach(([m, ref]) => {
-      add(nextWorkday(2026, m, 25), 'D100 — Impozit micro trimestrial',
-          `1% sau 3% din CA · ${ref}`, 'Cod fiscal art.56 alin.(3)');
+  if(f.tip==='SRL'&&f.impozitare==='micro'){
+    [[1,'T4 2025'],[4,'T1 2026'],[7,'T2 2026'],[10,'T3 2026']].forEach(([m,ref])=>{
+      add(nextWorkday(2026,m,25),'D100 — Impozit micro','1% sau 3% din CA · '+ref);
     });
   }
-
-  // Impozit profit
-  if (tip === 'SRL' && impozitare === 'profit') {
-    add(nextWorkday(2026, 3, 25), 'D101 — Impozit profit anual 2025',
-        'Declarație anuală + plată', 'Termen: 25 mart 2026 · sursa iSpv.ro');
-  }
-
-  // Bilant SRL — 2 IUNIE 2026 (verificat Ordin MF 2036/2025)
-  if (tip === 'SRL') {
-    add('2026-06-02', 'BILANȚ 2025 — Situații financiare anuale',
-        'Depunere online ANAF (e-guvernare.ro) cu certificat digital',
-        'Termen real: 2 IUNIE 2026 · Ordin MF 2036/2025 · RISC: nedepunere 5 luni = INACTIVITATE FISCALĂ');
-  }
-
-  return scad.sort((a, b) => a.data.localeCompare(b.data));
+  if(f.tip==='SRL') add('2026-06-02','BILANȚ 2025 — Situații financiare','Depunere online ANAF','Ordin MF 2036/2025 · Termen: 2 IUNIE 2026');
+  return s.sort((a,b)=>a.data.localeCompare(b.data));
+}
+function getAllScadente() { return STATE.firme.flatMap(f=>genScadente(f)); }
+function daysDiff(ds) { const t=new Date(); t.setHours(0,0,0,0); const d=new Date(ds); d.setHours(0,0,0,0); return Math.round((d-t)/86400000); }
+function urgentaLabel(d) {
+  if(d<0)   return ['DEPĂȘIT','badge-red'];
+  if(d<=3)  return ['CRITIC','badge-red'];
+  if(d<=7)  return ['URGENT','badge-orange'];
+  if(d<=14) return ['ATENȚIE','badge-yellow'];
+  return ['OK','badge-green'];
 }
 
-function getAllScadente() {
-  return STATE.firme.flatMap(f => genScadente(f));
-}
-
-function daysDiff(dateStr) {
-  const today = new Date(); today.setHours(0,0,0,0);
-  const d = new Date(dateStr); d.setHours(0,0,0,0);
-  return Math.round((d - today) / 86400000);
-}
-
-function urgentaLabel(days) {
-  if (days < 0)   return ['DEPĂȘIT',   'badge-red'];
-  if (days <= 3)  return ['CRITIC',    'badge-red'];
-  if (days <= 7)  return ['URGENT',    'badge-orange'];
-  if (days <= 14) return ['ATENȚIE',   'badge-yellow'];
-  return ['OK', 'badge-green'];
-}
-
-// ═══════════════════════════════════════════════════════════
+// ════════════════════════════════════════════
 // RENDER DASHBOARD
-// ═══════════════════════════════════════════════════════════
+// ════════════════════════════════════════════
 function renderDashboard() {
-  // data curenta
-  const azi = new Date();
-  document.getElementById('topbar-date').textContent =
-    azi.toLocaleDateString('ro-RO', {weekday:'long',year:'numeric',month:'long',day:'numeric'});
-
-  const scadente = getAllScadente();
-  const luna = azi.toISOString().slice(0,7);
-  const lunaScadente = scadente.filter(s => s.data.startsWith(luna));
-  const urgente = scadente.filter(s => { const d = daysDiff(s.data); return d >= -2 && d <= 14; });
-
-  document.getElementById('kpi-firme').textContent = STATE.firme.length || '—';
-  document.getElementById('kpi-scadente').textContent = lunaScadente.length || '—';
-  document.getElementById('kpi-docs').textContent = STATE.facturi.length + STATE.bonuri.length;
-
-  // badge nav
-  const urgNr = scadente.filter(s => daysDiff(s.data) <= 7 && daysDiff(s.data) >= -1).length;
-  document.getElementById('badge-urgente').textContent = urgNr;
-  document.getElementById('badge-urgente-card').textContent = urgente.length;
-
-  // Alerte
-  const alerteEl = document.getElementById('alerte-container');
-  const depasit = scadente.filter(s => daysDiff(s.data) < 0);
-  alerteEl.innerHTML = '';
-  if (depasit.length) {
-    alerteEl.innerHTML = `<div class="alert alert-red mb-4">
-      <span class="alert-icon">🔴</span>
-      <div><strong>${depasit.length} scadențe depășite!</strong><br>
-      ${depasit.slice(0,3).map(s => `${s.data} — ${s.firma}: ${s.declaratie}`).join('<br>')}
-      ${depasit.length > 3 ? `<br>...și alte ${depasit.length-3}` : ''}
-      </div>
-    </div>`;
-  }
-
-  // Scadente urgente
-  const listEl = document.getElementById('scadente-urgente-list');
-  if (urgente.length === 0) {
-    listEl.innerHTML = '<div style="color:var(--muted);font-size:12px;text-align:center;padding:20px">Nicio scadență în 14 zile ✓</div>';
-  } else {
-    listEl.innerHTML = urgente.slice(0,6).map(s => {
-      const d = daysDiff(s.data); const [lbl, cls] = urgentaLabel(d);
-      const dt = s.data.slice(8,10) + '.' + s.data.slice(5,7);
-      return `<div class="cal-item">
-        <div class="cal-date">
-          <div class="cal-zi">${s.data.slice(8,10)}</div>
-          <div class="cal-luna">${['','Ian','Feb','Mar','Apr','Mai','Iun','Iul','Aug','Sep','Oct','Nov','Dec'][parseInt(s.data.slice(5,7))]}</div>
-        </div>
-        <div class="cal-info">
-          <div class="cal-decl">${s.declaratie}</div>
-          <div class="cal-firma">${s.firma}</div>
-          <div class="cal-zile">
-            <span class="badge ${cls}">${lbl}</span>
-            ${d < 0 ? `${Math.abs(d)} zile întârziere` : d === 0 ? 'AZI!' : `${d} zile`}
-          </div>
-        </div>
-      </div>`;
-    }).join('');
-  }
-
-  // Firme sumar
-  const firmeEl = document.getElementById('firme-sumar-list');
-  if (STATE.firme.length === 0) {
-    firmeEl.innerHTML = '<div style="color:var(--muted);font-size:12px;text-align:center;padding:20px">Nicio firmă — mergi la Setări</div>';
-  } else {
-    firmeEl.innerHTML = STATE.firme.map(f => {
-      const nrScad = genScadente(f).filter(s => s.data.startsWith(luna)).length;
-      const totalChelt = [...STATE.facturi, ...STATE.bonuri]
-        .filter(d => d.firma === f.nume)
-        .reduce((s, d) => s + (parseFloat(d.total)||0), 0);
-      return `<div style="display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid var(--border)">
-        <div>
-          <div style="font-weight:600;font-size:13px">${f.nume}</div>
-          <div style="font-size:11px;color:var(--muted)">${f.tip} · ${f.impozitare}</div>
-        </div>
-        <div style="text-align:right">
-          <div style="font-family:var(--mono);font-size:12px">${totalChelt.toFixed(0)} RON</div>
-          <div style="font-size:11px;color:var(--muted)">${nrScad} scad. luna asta</div>
-        </div>
-      </div>`;
-    }).join('');
-  }
-
-  // Ultimele documente
-  const allDocs = [...STATE.facturi.map(d => ({...d, sursa:'SPV'})),
-                   ...STATE.bonuri.map(d => ({...d, sursa:'Bon'}))];
-  allDocs.sort((a,b) => (b.data||'').localeCompare(a.data||''));
-  const tbody = document.getElementById('recent-docs');
-  if (!allDocs.length) {
-    tbody.innerHTML = '<tr><td colspan="6" style="color:var(--muted);text-align:center;padding:20px">Niciun document procesat</td></tr>';
-  } else {
-    tbody.innerHTML = allDocs.slice(0,8).map(d => `<tr>
-      <td><span style="font-family:var(--mono);font-size:11px">${d.data||'—'}</span></td>
-      <td>${d.firma||'—'}</td>
-      <td>${(d.furnizor||'—').slice(0,25)}</td>
-      <td><strong>${(parseFloat(d.total)||0).toFixed(2)}</strong></td>
-      <td><span style="font-size:11px;color:var(--muted)">${d.categorie||'—'}</span></td>
-      <td><span class="badge ${d.sursa==='SPV'?'badge-blue':'badge-green'}">${d.sursa}</span></td>
-    </tr>`).join('');
-  }
+  const azi=new Date();
+  document.getElementById('topbar-date').textContent=azi.toLocaleDateString('ro-RO',{weekday:'long',year:'numeric',month:'long',day:'numeric'});
+  const scad=getAllScadente(), luna=azi.toISOString().slice(0,7);
+  const urgente=scad.filter(s=>{const d=daysDiff(s.data);return d>=-2&&d<=14;});
+  const depasit=scad.filter(s=>daysDiff(s.data)<0);
+  document.getElementById('kpi-firme').textContent=STATE.firme.length||'—';
+  document.getElementById('kpi-scadente').textContent=scad.filter(s=>s.data.startsWith(luna)).length||'—';
+  document.getElementById('kpi-docs').textContent=STATE.facturi.length+STATE.bonuri.length;
+  const totalChelt=[...STATE.facturi,...STATE.bonuri].reduce((s,d)=>s+parseFloat(d.total||0),0);
+  document.getElementById('kpi-total').textContent=totalChelt.toFixed(0);
+  const urgNr=scad.filter(s=>{const d=daysDiff(s.data);return d<=7&&d>=-1;}).length;
+  document.getElementById('badge-urgente').textContent=urgNr;
+  document.getElementById('badge-urgente-card').textContent=urgente.length;
+  const alerteEl=document.getElementById('alerte-container');
+  alerteEl.innerHTML='';
+  if(depasit.length) alerteEl.innerHTML=`<div class="alert alert-red mb-4"><span class="alert-icon">🔴</span><div><strong>${depasit.length} scadențe depășite!</strong><br>${depasit.slice(0,3).map(s=>`${s.data} — ${s.firma}: ${s.declaratie}`).join('<br>')}</div></div>`;
+  const listEl=document.getElementById('scadente-urgente-list');
+  if(!urgente.length) { listEl.innerHTML='<div style="color:var(--muted);font-size:12px;text-align:center;padding:20px">Nicio scadență în 14 zile ✓</div>'; }
+  else listEl.innerHTML=urgente.slice(0,5).map(s=>{
+    const d=daysDiff(s.data);const[lbl,cls]=urgentaLabel(d);
+    return `<div class="cal-item"><div class="cal-date"><div class="cal-zi">${s.data.slice(8,10)}</div><div class="cal-luna">${['','Ian','Feb','Mar','Apr','Mai','Iun','Iul','Aug','Sep','Oct','Nov','Dec'][parseInt(s.data.slice(5,7))]}</div></div><div class="cal-info"><div class="cal-decl">${s.declaratie}</div><div class="cal-firma">${s.firma}</div><div style="margin-top:4px"><span class="badge ${cls}">${lbl}</span><span style="font-size:11px;color:var(--muted);margin-left:8px">${d<0?Math.abs(d)+' zile întârziere':d===0?'AZI':d+' zile'}</span></div></div></div>`;
+  }).join('');
+  const firmeEl=document.getElementById('firme-sumar-list');
+  if(!STATE.firme.length) { firmeEl.innerHTML='<div style="color:var(--muted);font-size:12px;text-align:center;padding:20px">Nicio firmă — mergi la Setări</div>'; }
+  else firmeEl.innerHTML=STATE.firme.map(f=>{
+    const nrS=genScadente(f).filter(s=>s.data.startsWith(luna)).length;
+    const tc=[...STATE.facturi,...STATE.bonuri].filter(d=>d.firma===f.nume).reduce((s,d)=>s+parseFloat(d.total||0),0);
+    return `<div style="display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid var(--border)"><div><div style="font-weight:600;font-size:13px">${f.nume}</div><div style="font-size:11px;color:var(--muted)">${f.tip} · ${f.impozitare}</div></div><div style="text-align:right"><div style="font-family:var(--mono);font-size:12px">${tc.toFixed(0)} RON</div><div style="font-size:11px;color:var(--muted)">${nrS} scad. luna asta</div></div></div>`;
+  }).join('');
+  const allDocs=[...STATE.facturi.map(d=>({...d,sursa:'SPV'})),...STATE.bonuri.map(d=>({...d,sursa:'Bon'}))];
+  allDocs.sort((a,b)=>(b.data||'').localeCompare(a.data||''));
+  const tbody=document.getElementById('recent-docs');
+  if(!allDocs.length) tbody.innerHTML='<tr><td colspan="6" style="color:var(--muted);text-align:center;padding:20px">Niciun document procesat</td></tr>';
+  else tbody.innerHTML=allDocs.slice(0,8).map(d=>`<tr><td><span style="font-family:var(--mono);font-size:11px">${d.data||'—'}</span></td><td>${d.firma||'—'}</td><td>${(d.furnizor||'—').slice(0,24)}</td><td><strong>${parseFloat(d.total||0).toFixed(2)}</strong></td><td><span style="font-size:11px;color:var(--muted)">${d.categorie||'—'}</span></td><td><span class="badge ${d.sursa==='SPV'?'badge-blue':'badge-green'}">${d.sursa}</span></td></tr>`).join('');
 }
 
-// ═══════════════════════════════════════════════════════════
+// ════════════════════════════════════════════
 // RENDER CALENDAR
-// ═══════════════════════════════════════════════════════════
+// ════════════════════════════════════════════
 function renderCalendar() {
-  const filterFirma = document.getElementById('cal-filter-firma').value;
-  const filterLuna = document.getElementById('cal-filter-luna').value;
-
-  // Populate firma filter
-  const firmeOpts = document.getElementById('cal-filter-firma');
-  if (firmeOpts.options.length <= 1) {
-    STATE.firme.forEach(f => {
-      const o = document.createElement('option'); o.value = f.nume; o.text = f.nume;
-      firmeOpts.appendChild(o);
-    });
-  }
-
-  // Populate luna filter
-  const lunaOpts = document.getElementById('cal-filter-luna');
-  if (lunaOpts.options.length <= 1) {
-    const luni = ['Ian','Feb','Mar','Apr','Mai','Iun','Iul','Aug','Sep','Oct','Nov','Dec'];
-    luni.forEach((l, i) => {
-      const o = document.createElement('option');
-      o.value = `2026-${String(i+1).padStart(2,'0')}`;
-      o.text = `${l} 2026`;
-      lunaOpts.appendChild(o);
-    });
-  }
-
-  let scad = getAllScadente();
-  if (filterFirma) scad = scad.filter(s => s.firma === filterFirma);
-  if (filterLuna)  scad = scad.filter(s => s.data.startsWith(filterLuna));
-
-  // Group by month
-  const groups = {};
-  scad.forEach(s => {
-    const key = s.data.slice(0,7);
-    if (!groups[key]) groups[key] = [];
-    groups[key].push(s);
-  });
-
-  const luni_ro = ['','Ianuarie','Februarie','Martie','Aprilie','Mai','Iunie',
-                   'Iulie','August','Septembrie','Octombrie','Noiembrie','Decembrie'];
-
-  const el = document.getElementById('calendar-content');
-  if (!scad.length) {
-    el.innerHTML = '<div class="card" style="text-align:center;padding:32px;color:var(--muted)">Configurează firmele în Setări pentru a vedea scadențele.</div>';
-    return;
-  }
-
-  el.innerHTML = Object.keys(groups).sort().map(luna => {
-    const m = parseInt(luna.slice(5));
-    return `<div class="card section-gap">
-      <div class="card-header" style="margin-bottom:16px">
-        <span style="font-family:var(--display);font-size:16px;font-weight:700">${luni_ro[m]} 2026</span>
-        <span class="badge badge-blue">${groups[luna].length} scadențe</span>
-      </div>
-      ${groups[luna].map(s => {
-        const d = daysDiff(s.data); const [lbl, cls] = urgentaLabel(d);
-        const zi = s.data.slice(8,10);
-        const zt = d < 0 ? `${Math.abs(d)} zile întârziere` : d === 0 ? 'AZI' : `${d} zile`;
-        return `<div class="cal-item" style="${s.status==='DEPUSA'?'opacity:.5':''}">
-          <div class="cal-date">
-            <div class="cal-zi" style="color:var(--${cls==='badge-red'?'red':cls==='badge-orange'?'orange':cls==='badge-yellow'?'yellow':'text'})">${zi}</div>
-            <div class="cal-luna">${luni_ro[m].slice(0,3)}</div>
-          </div>
-          <div class="cal-info" style="flex:1">
-            <div style="font-weight:600;font-size:13px">${s.declaratie}</div>
-            <div style="font-size:11px;color:var(--muted)">${s.firma} · ${s.descriere}</div>
-            ${s.nota ? `<div style="font-size:10px;color:#a78bfa;margin-top:2px">💡 ${s.nota}</div>` : ''}
-            <div style="margin-top:4px">
-              <span class="badge ${cls}">${lbl}</span>
-              <span style="font-family:var(--mono);font-size:11px;color:var(--muted);margin-left:8px">${zt}</span>
-            </div>
-          </div>
-          <button class="btn btn-ghost" style="padding:5px 10px;font-size:11px"
-            onclick='toggleDepusa(this, ${JSON.stringify(s)})'>
-            ${s.status==='DEPUSA'?'✅ Depusă':'Marchează depusă'}
-          </button>
-        </div>`;
-      }).join('')}
-    </div>`;
+  const ff=document.getElementById('cal-filter-firma').value;
+  const fl=document.getElementById('cal-filter-luna').value;
+  const fo=document.getElementById('cal-filter-firma');
+  if(fo.options.length<=1) STATE.firme.forEach(f=>{const o=document.createElement('option');o.value=f.nume;o.text=f.nume;fo.appendChild(o);});
+  const lo=document.getElementById('cal-filter-luna');
+  if(lo.options.length<=1){['Ian','Feb','Mar','Apr','Mai','Iun','Iul','Aug','Sep','Oct','Nov','Dec'].forEach((l,i)=>{const o=document.createElement('option');o.value=`2026-${String(i+1).padStart(2,'0')}`;o.text=`${l} 2026`;lo.appendChild(o);});}
+  let scad=getAllScadente();
+  if(ff) scad=scad.filter(s=>s.firma===ff);
+  if(fl) scad=scad.filter(s=>s.data.startsWith(fl));
+  const groups={};
+  scad.forEach(s=>{const k=s.data.slice(0,7);if(!groups[k])groups[k]=[];groups[k].push(s);});
+  const LUNI=['','Ianuarie','Februarie','Martie','Aprilie','Mai','Iunie','Iulie','August','Septembrie','Octombrie','Noiembrie','Decembrie'];
+  const el=document.getElementById('calendar-content');
+  if(!scad.length){el.innerHTML='<div class="card" style="text-align:center;padding:32px;color:var(--muted)">Configurează firmele în Setări.</div>';return;}
+  el.innerHTML=Object.keys(groups).sort().map(luna=>{
+    const m=parseInt(luna.slice(5));
+    return `<div class="card section-gap"><div class="card-header" style="margin-bottom:16px"><span style="font-family:var(--display);font-size:18px;font-weight:700">${LUNI[m]} 2026</span><span class="badge badge-blue">${groups[luna].length} scadențe</span></div>${groups[luna].map(s=>{
+      const d=daysDiff(s.data);const[lbl,cls]=urgentaLabel(d);
+      return `<div class="cal-item"><div class="cal-date"><div class="cal-zi">${s.data.slice(8,10)}</div><div class="cal-luna">${LUNI[m].slice(0,3)}</div></div><div class="cal-info" style="flex:1"><div style="font-weight:600;font-size:13px">${s.declaratie}</div><div style="font-size:11px;color:var(--muted)">${s.firma} · ${s.descriere}</div>${s.nota?`<div style="font-size:10px;color:var(--accent);margin-top:2px">💡 ${s.nota}</div>`:''}<div style="margin-top:4px"><span class="badge ${cls}">${lbl}</span><span style="font-size:11px;color:var(--muted);margin-left:8px">${d<0?Math.abs(d)+' zile întârziere':d===0?'AZI':d+' zile'}</span></div></div><button class="btn btn-ghost" style="padding:5px 10px;font-size:11px" onclick="this.textContent=this.textContent.includes('✅')?'Marchează':'✅ Depusă';this.parentElement.style.opacity=this.textContent.includes('✅')?'0.5':'1'">${'Marchează'}</button></div>`;
+    }).join('')}</div>`;
   }).join('');
 }
 
-function toggleDepusa(btn, scadenta) {
-  btn.textContent = btn.textContent.includes('✅') ? 'Marchează depusă' : '✅ Depusă';
-  btn.parentElement.style.opacity = btn.textContent.includes('✅') ? '0.5' : '1';
-}
-
-// ═══════════════════════════════════════════════════════════
-// RENDER FIRME
-// ═══════════════════════════════════════════════════════════
+// ════════════════════════════════════════════
+// FIRME
+// ════════════════════════════════════════════
 function renderFirme() {
-  const el = document.getElementById('firme-grid');
-  const cards = STATE.firme.map(f => {
-    const scad = genScadente(f);
-    const luna = new Date().toISOString().slice(0,7);
-    const lunaScad = scad.filter(s => s.data.startsWith(luna)).length;
-    const depasit = scad.filter(s => daysDiff(s.data) < 0).length;
-    return `<div class="firma-card" onclick="goTo('calendar')">
-      <div class="firma-tag">${f.tip} · ${f.tva?'TVA '+f.periodaTva:'Neplatitor TVA'}</div>
-      <div class="firma-name">${f.nume}</div>
-      <div style="display:flex;gap:6px;flex-wrap:wrap;margin:8px 0">
-        <span class="badge badge-blue">${f.impozitare}</span>
-        ${f.angajati?'<span class="badge badge-green">Angajați</span>':''}
-        ${depasit>0?`<span class="badge badge-red">${depasit} depășite</span>`:''}
-      </div>
-      <div class="firma-stats">
-        <div class="firma-stat">
-          <div class="firma-stat-val">${lunaScad}</div>
-          <div class="firma-stat-lbl">scad. luna asta</div>
-        </div>
-        <div class="firma-stat">
-          <div class="firma-stat-val">${scad.length}</div>
-          <div class="firma-stat-lbl">total 2026</div>
-        </div>
-      </div>
-    </div>`;
-  }).join('');
-  el.innerHTML = cards + `<div class="card" style="border-style:dashed;cursor:pointer;text-align:center;padding:28px" onclick="goTo('setari')">
-    <div style="font-size:28px;margin-bottom:8px">＋</div>
-    <div style="color:var(--muted);font-size:13px">Adaugă firmă</div>
-  </div>`;
+  const el=document.getElementById('firme-grid');
+  el.innerHTML=STATE.firme.map(f=>{
+    const scad=genScadente(f),luna=new Date().toISOString().slice(0,7);
+    const dep=scad.filter(s=>daysDiff(s.data)<0).length;
+    return `<div class="firma-card" onclick="goTo('calendar')"><div class="firma-tag">${f.tip} · ${f.tva?'TVA '+f.periodaTva:'Fără TVA'}</div><div class="firma-name">${f.nume}</div><div style="display:flex;gap:6px;flex-wrap:wrap;margin:8px 0"><span class="badge badge-blue">${f.impozitare}</span>${f.angajati?'<span class="badge badge-green">Angajați</span>':''}${dep>0?`<span class="badge badge-red">${dep} depășite</span>`:''}</div><div style="display:flex;gap:16px;margin-top:12px"><div><div style="font-family:var(--mono);font-size:14px;font-weight:600">${scad.filter(s=>s.data.startsWith(luna)).length}</div><div style="font-size:10px;color:var(--muted)">scad. luna asta</div></div><div><div style="font-family:var(--mono);font-size:14px;font-weight:600">${scad.length}</div><div style="font-size:10px;color:var(--muted)">total 2026</div></div></div></div>`;
+  }).join('')+`<div class="card" style="border-style:dashed;cursor:pointer;text-align:center;padding:32px;background:transparent" onclick="goTo('setari')"><div style="font-size:28px;margin-bottom:8px">＋</div><div style="color:var(--muted)">Adaugă firmă</div></div>`;
 }
 
-// ═══════════════════════════════════════════════════════════
-// IMPORT FACTURI
-// ═══════════════════════════════════════════════════════════
+// ════════════════════════════════════════════
+// FACTURI
+// ════════════════════════════════════════════
 function importFacturi() {
-  const csv = document.getElementById('csv-facturi-input').value.trim();
-  if (!csv) return;
-  const lines = csv.split('\n').filter(l => l.trim());
-  const header = lines[0].split(';').map(h => h.trim());
-  const rows = lines.slice(1).map(l => {
-    const vals = l.split(';');
-    const obj = {};
-    header.forEach((h,i) => obj[h] = (vals[i]||'').trim());
-    return {
-      data: obj['DATA_EMITERE'] || obj['data'] || '',
-      firma: obj['FIRMA_DESTINATARA'] || obj['firma'] || '',
-      furnizor: obj['FURNIZOR'] || '',
-      nr: obj['NR_FACTURA'] || '',
-      total: obj['TOTAL_CU_TVA_RON'] || obj['TOTAL_RON'] || '0',
-      tva: obj['TVA_RON'] || '0',
-      baza: obj['BAZA_IMPOZABILA_RON'] || '0',
-      categorie: obj['CATEGORIE_CHELTUIALA'] || obj['CATEGORIE'] || '',
-      verificare: obj['VERIFICARE_TVA'] || '',
-      sursa: 'SPV',
-    };
-  }).filter(r => r.firma || r.furnizor);
-  STATE.facturi.push(...rows);
-  saveState();
-  renderFacturiTable();
-  document.getElementById('csv-facturi-input').value = '';
+  const csv=document.getElementById('csv-facturi-input').value.trim(); if(!csv) return;
+  const lines=csv.split('\n').filter(l=>l.trim()); const header=lines[0].split(';').map(h=>h.trim());
+  const rows=lines.slice(1).map(l=>{const v=l.split(';');const obj={};header.forEach((h,i)=>obj[h]=(v[i]||'').trim());return{data:obj['DATA_EMITERE']||obj['data']||'',firma:obj['FIRMA_DESTINATARA']||obj['firma']||'',furnizor:obj['FURNIZOR']||'',nr:obj['NR_FACTURA']||'',total:obj['TOTAL_CU_TVA_RON']||obj['TOTAL_RON']||'0',tva:obj['TVA_RON']||'0',baza:obj['BAZA_IMPOZABILA_RON']||'0',categorie:obj['CATEGORIE_CHELTUIALA']||obj['CATEGORIE']||'',verificare:obj['VERIFICARE_TVA']||'',sursa:'SPV'};}).filter(r=>r.firma||r.furnizor);
+  STATE.facturi.push(...rows); saveState(); renderFacturiTable(); document.getElementById('csv-facturi-input').value='';
 }
-
 function loadDemoFacturi() {
-  STATE.facturi = [
+  STATE.facturi=[
     {data:'2026-01-15',firma:'AGRIQUEST SRL',furnizor:'Digi Romania SA',nr:'FDB2627442',total:'120.92',tva:'20.98',baza:'99.94',categorie:'Telecomunicații',verificare:'OK',sursa:'SPV'},
     {data:'2026-01-20',firma:'AGRIQUEST SRL',furnizor:'OMV Petrom SA',nr:'PF11234',total:'450.00',tva:'78.15',baza:'371.85',categorie:'Combustibil',verificare:'OK',sursa:'SPV'},
-    {data:'2026-02-03',firma:'AGRIQUEST SRL',furnizor:'Orange Romania',nr:'INV-2026-00891',total:'89.40',tva:'15.52',baza:'73.88',categorie:'Telecomunicații',verificare:'OK',sursa:'SPV'},
-    {data:'2026-02-10',firma:'AGRIQUEST SRL',furnizor:'Dedeman SRL',nr:'FA0045678',total:'1240.00',tva:'215.37',baza:'1024.63',categorie:'Materiale',verificare:'OK',sursa:'SPV'},
-  ];
-  saveState();
-  renderFacturiTable();
+    {data:'2026-02-03',firma:'AGRIQUEST SRL',furnizor:'Orange Romania',nr:'INV-891',total:'89.40',tva:'15.52',baza:'73.88',categorie:'Telecomunicații',verificare:'OK',sursa:'SPV'},
+    {data:'2026-02-10',firma:'AGRIQUEST SRL',furnizor:'Dedeman SRL',nr:'FA45678',total:'1240.00',tva:'215.37',baza:'1024.63',categorie:'Materiale',verificare:'OK',sursa:'SPV'},
+    {data:'2026-03-05',firma:'AGRIQUEST SRL',furnizor:'Agricover Credit',nr:'AC-2026-009',total:'3500.00',tva:'0',baza:'3500.00',categorie:'Servicii financiare',verificare:'Scutit',sursa:'SPV'},
+  ]; saveState(); renderFacturiTable();
 }
-
 function renderFacturiTable() {
-  document.getElementById('facturi-count').textContent = STATE.facturi.length;
-  const tb = document.getElementById('facturi-table');
-  if (!STATE.facturi.length) {
-    tb.innerHTML = '<tr><td colspan="8" style="color:var(--muted);text-align:center;padding:20px">Nicio factură importată</td></tr>';
-    return;
-  }
-  tb.innerHTML = STATE.facturi.map(f => `<tr>
-    <td><span style="font-family:var(--mono);font-size:11px">${f.data}</span></td>
-    <td>${f.firma}</td><td>${f.furnizor}</td>
-    <td><span style="font-family:var(--mono)">${f.nr}</span></td>
-    <td><strong>${parseFloat(f.total||0).toFixed(2)}</strong></td>
-    <td style="font-family:var(--mono)">${parseFloat(f.tva||0).toFixed(2)}</td>
-    <td><span class="badge badge-blue" style="font-size:10px">${f.categorie||'—'}</span></td>
-    <td><span class="badge ${f.verificare==='OK'?'badge-green':'badge-yellow'}">${f.verificare||'?'}</span></td>
-  </tr>`).join('');
+  document.getElementById('facturi-count').textContent=STATE.facturi.length;
+  const tb=document.getElementById('facturi-table');
+  if(!STATE.facturi.length){tb.innerHTML='<tr><td colspan="9" style="color:var(--muted);text-align:center;padding:20px">Nicio factură importată</td></tr>';return;}
+  tb.innerHTML=STATE.facturi.map(f=>`<tr><td><span style="font-family:var(--mono);font-size:11px">${f.data}</span></td><td>${f.firma}</td><td>${f.furnizor}</td><td><span style="font-family:var(--mono)">${f.nr}</span></td><td style="font-family:var(--mono)">${parseFloat(f.baza||0).toFixed(2)}</td><td style="font-family:var(--mono)">${parseFloat(f.tva||0).toFixed(2)}</td><td><strong>${parseFloat(f.total||0).toFixed(2)}</strong></td><td><span class="badge badge-blue" style="font-size:10px">${f.categorie||'—'}</span></td><td><span class="badge ${f.verificare==='OK'?'badge-green':'badge-yellow'}">${f.verificare||'?'}</span></td></tr>`).join('');
 }
 
-// ═══════════════════════════════════════════════════════════
-// BONURI — OCR cu Claude Vision
-// ═══════════════════════════════════════════════════════════
+// ════════════════════════════════════════════
+// BONURI
+// ════════════════════════════════════════════
 async function processBon(event) {
-  const file = event.target.files[0];
-  if (!file) return;
-  const firma = document.getElementById('bon-firma-select').value;
-  if (!firma) { alert('Selectează firma înainte de a procesa bonul.'); return; }
-  if (!STATE.apiKey || STATE.apiKey === 'sk-ant-...') {
-    alert('Configurează API Key în Setări.'); return;
-  }
-
-  document.getElementById('ocr-loader').style.display = 'block';
-  document.getElementById('ocr-result').style.display = 'none';
-
+  const file=event.target.files[0]; if(!file) return;
+  const firma=document.getElementById('bon-firma-select').value;
+  if(!firma){alert('Selectează firma.');return;}
+  if(!STATE.apiKey||STATE.apiKey==='sk-ant-...'){alert('Configurează API Key în Setări.');return;}
+  document.getElementById('ocr-loader').style.display='block';
+  document.getElementById('ocr-result').style.display='none';
   try {
-    const b64 = await fileToBase64(file);
-    const mt = file.type || 'image/jpeg';
-    const resp = await fetch('https://api.anthropic.com/v1/messages', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        model: 'claude-sonnet-4-20250514', max_tokens: 1000,
-        messages: [{ role: 'user', content: [
-          { type: 'image', source: { type: 'base64', media_type: mt, data: b64 } },
-          { type: 'text', text: `Ești expert contabil român. Extrage datele din această imagine de bon fiscal/chitanță/factură și returnează DOAR un obiect JSON (fără backticks, fără text extra):
-{"tip":"BON FISCAL sau CHITANTA sau FACTURA","data":"YYYY-MM-DD","furnizor":"numele","total":0.0,"tva":0.0,"baza":0.0,"metoda_plata":"NUMERAR sau CARD","descriere":"ce s-a cumpărat","categorie":"Combustibil/Alimente/Birou/Transport/Restaurant/Utilități/Materiale/Alte","calitate":"BUNA sau ACCEPTABILA sau SLABA","observatii":null}
-Dacă nu poți citi clar o valoare, pune null.` }
-        ]}]
-      })
-    });
-    const data = await resp.json();
-    const text = data.content[0].text.trim().replace(/```json|```/g,'');
-    const bon = JSON.parse(text);
-
-    const row = {
-      data: bon.data || '',
-      firma: firma,
-      furnizor: bon.furnizor || '',
-      total: bon.total || 0,
-      tva: bon.tva || 0,
-      baza: bon.baza || 0,
-      plata: bon.metoda_plata || '',
-      categorie: bon.categorie || '',
-      calitate: bon.calitate || '',
-      sursa: 'Bon',
-    };
-    STATE.bonuri.push(row);
-    saveState();
-    renderBonuriTable();
-
-    const res = document.getElementById('ocr-result');
-    res.style.display = 'block';
-    res.innerHTML = `
-      <div style="color:var(--green);font-weight:600;margin-bottom:8px">✅ Bon procesat cu succes</div>
-      ${Object.entries({ Furnizor: bon.furnizor, Data: bon.data, Total: bon.total+' RON',
-        TVA: bon.tva+' RON', Plată: bon.metoda_plata, Categorie: bon.categorie,
-        Calitate: bon.calitate, Obs: bon.observatii||'—' }).map(([k,v]) =>
-        `<div class="result-row"><span class="result-key">${k}</span><span class="result-val">${v}</span></div>`
-      ).join('')}`;
-  } catch(e) {
-    document.getElementById('ocr-result').style.display = 'block';
-    document.getElementById('ocr-result').innerHTML = `<span style="color:var(--red)">❌ Eroare: ${e.message}</span>`;
-  }
-  document.getElementById('ocr-loader').style.display = 'none';
+    const b64=await fileToBase64(file), mt=file.type||'image/jpeg';
+    const resp=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({model:'claude-sonnet-4-20250514',max_tokens:1000,messages:[{role:'user',content:[{type:'image',source:{type:'base64',media_type:mt,data:b64}},{type:'text',text:`Ești expert contabil român. Extrage datele din bon/chitanță/factură și returnează DOAR JSON (fără backticks):\n{"tip":"BON FISCAL","data":"YYYY-MM-DD","furnizor":"","total":0.0,"tva":0.0,"baza":0.0,"metoda_plata":"NUMERAR sau CARD","descriere":"","categorie":"Combustibil/Alimente/Birou/Transport/Restaurant/Utilități/Materiale/Alte","calitate":"BUNA sau ACCEPTABILA sau SLABA"}`}]}]})});
+    const data=await resp.json(); const text=data.content[0].text.trim().replace(/```json|```/g,'');
+    const bon=JSON.parse(text);
+    const row={data:bon.data||'',firma,furnizor:bon.furnizor||'',total:bon.total||0,tva:bon.tva||0,baza:bon.baza||0,plata:bon.metoda_plata||'',categorie:bon.categorie||'',calitate:bon.calitate||'',sursa:'Bon'};
+    STATE.bonuri.push(row); saveState(); renderBonuriTable();
+    const res=document.getElementById('ocr-result'); res.style.display='block';
+    res.innerHTML=`<div style="color:var(--green);font-weight:600;margin-bottom:8px">✅ Bon procesat</div>${Object.entries({Furnizor:bon.furnizor,Data:bon.data,Total:bon.total+' RON',TVA:bon.tva+' RON',Plată:bon.metoda_plata,Categorie:bon.categorie}).map(([k,v])=>`<div class="result-row"><span class="result-key">${k}</span><span class="result-val">${v}</span></div>`).join('')}`;
+  } catch(e){document.getElementById('ocr-result').style.display='block';document.getElementById('ocr-result').innerHTML=`<span style="color:var(--red)">❌ Eroare: ${e.message}</span>`;}
+  document.getElementById('ocr-loader').style.display='none';
 }
-
-function fileToBase64(file) {
-  return new Promise((res, rej) => {
-    const r = new FileReader();
-    r.onload = () => res(r.result.split(',')[1]);
-    r.onerror = rej;
-    r.readAsDataURL(file);
-  });
+function fileToBase64(file){return new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(r.result.split(',')[1]);r.onerror=rej;r.readAsDataURL(file);});}
+function importBonuriCSV(event){
+  const file=event.target.files[0];if(!file)return;
+  const reader=new FileReader();
+  reader.onload=e=>{const lines=e.target.result.trim().split('\n');const header=lines[0].split(';').map(h=>h.trim());const rows=lines.slice(1).map(l=>{const v=l.split(';');const obj={};header.forEach((h,i)=>obj[h]=(v[i]||'').trim());return{data:obj['DATA']||'',firma:obj['FIRMA']||'',furnizor:obj['FURNIZOR']||'',total:obj['TOTAL_RON']||'0',tva:obj['TVA_RON']||'0',baza:obj['BAZA_IMPOZABILA_RON']||'0',plata:obj['METODA_PLATA']||'',categorie:obj['CATEGORIE']||'',calitate:obj['CALITATE_IMAGINE']||'',sursa:'Bon'};}).filter(r=>r.firma||r.furnizor);STATE.bonuri.push(...rows);saveState();renderBonuriTable();};
+  reader.readAsText(file,'utf-8');
 }
-
-function importBonuriCSV(event) {
-  const file = event.target.files[0];
-  if (!file) return;
-  const reader = new FileReader();
-  reader.onload = e => {
-    const lines = e.target.result.trim().split('\n');
-    const header = lines[0].split(';').map(h => h.trim());
-    const rows = lines.slice(1).map(l => {
-      const v = l.split(';'); const obj = {};
-      header.forEach((h,i) => obj[h] = (v[i]||'').trim());
-      return {
-        data: obj['DATA']||'', firma: obj['FIRMA']||'',
-        furnizor: obj['FURNIZOR']||'', total: obj['TOTAL_RON']||'0',
-        tva: obj['TVA_RON']||'0', baza: obj['BAZA_IMPOZABILA_RON']||'0',
-        plata: obj['METODA_PLATA']||'', categorie: obj['CATEGORIE']||'',
-        calitate: obj['CALITATE_IMAGINE']||'', sursa: 'Bon',
-      };
-    }).filter(r => r.firma||r.furnizor);
-    STATE.bonuri.push(...rows); saveState(); renderBonuriTable();
-  };
-  reader.readAsText(file, 'utf-8');
-}
-
-function loadDemoBonuri() {
-  STATE.bonuri = [
+function loadDemoBonuri(){
+  STATE.bonuri=[
     {data:'2026-01-08',firma:'AGRIQUEST SRL',furnizor:'Kaufland Romania',total:'234.50',tva:'37.63',baza:'196.87',plata:'CARD',categorie:'Alimente și protocol',calitate:'BUNA',sursa:'Bon'},
     {data:'2026-01-14',firma:'AGRIQUEST SRL',furnizor:'MOL Romania',total:'380.00',tva:'66.00',baza:'314.00',plata:'CARD',categorie:'Combustibil',calitate:'BUNA',sursa:'Bon'},
+    {data:'2026-01-22',firma:'AGRIQUEST SRL',furnizor:'Selgros Cash',total:'520.00',tva:'83.46',baza:'436.54',plata:'NUMERAR',categorie:'Alimente și protocol',calitate:'BUNA',sursa:'Bon'},
     {data:'2026-02-05',firma:'AGRIQUEST SRL',furnizor:'Carrefour SA',total:'127.30',tva:'20.43',baza:'106.87',plata:'NUMERAR',categorie:'Birou și papetărie',calitate:'ACCEPTABILA',sursa:'Bon'},
-  ];
-  saveState(); renderBonuriTable();
+    {data:'2026-02-18',firma:'AGRIQUEST SRL',furnizor:'Benzinărie Lukoil',total:'290.00',tva:'50.37',baza:'239.63',plata:'NUMERAR',categorie:'Combustibil',calitate:'BUNA',sursa:'Bon'},
+  ]; saveState(); renderBonuriTable();
+}
+function renderBonuriTable(){
+  document.getElementById('bonuri-count').textContent=STATE.bonuri.length;
+  const tb=document.getElementById('bonuri-table');
+  if(!STATE.bonuri.length){tb.innerHTML='<tr><td colspan="8" style="color:var(--muted);text-align:center;padding:20px">Niciun bon importat</td></tr>';return;}
+  tb.innerHTML=STATE.bonuri.map(b=>`<tr><td><span style="font-family:var(--mono);font-size:11px">${b.data}</span></td><td>${b.firma}</td><td>${b.furnizor}</td><td><strong>${parseFloat(b.total||0).toFixed(2)}</strong></td><td style="font-family:var(--mono)">${parseFloat(b.tva||0).toFixed(2)}</td><td><span class="badge ${b.plata==='CARD'?'badge-blue':'badge-green'}" style="font-size:10px">${b.plata||'—'}</span></td><td style="font-size:11px;color:var(--muted)">${b.categorie||'—'}</td><td><span class="badge ${b.calitate==='BUNA'?'badge-green':b.calitate==='SLABA'?'badge-red':'badge-yellow'}" style="font-size:10px">${b.calitate||'?'}</span></td></tr>`).join('');
 }
 
-function renderBonuriTable() {
-  document.getElementById('bonuri-count').textContent = STATE.bonuri.length;
-  const tb = document.getElementById('bonuri-table');
-  if (!STATE.bonuri.length) {
-    tb.innerHTML = '<tr><td colspan="8" style="color:var(--muted);text-align:center;padding:20px">Niciun bon importat</td></tr>';
-    return;
+// ════════════════════════════════════════════
+// POPULATE DOC SELECTS
+// ════════════════════════════════════════════
+function populateDocSelects(){
+  const LUNI=['Ian 2026','Feb 2026','Mar 2026','Apr 2026','Mai 2026','Iun 2026','Iul 2026','Aug 2026','Sep 2026','Oct 2026','Nov 2026','Dec 2026'];
+  ['reg-firma','jurn-firma','fisa-firma','bal-firma'].forEach(id=>{
+    const el=document.getElementById(id); if(!el) return;
+    const val=el.value; el.innerHTML='<option value="">— Alege firma —</option>';
+    STATE.firme.forEach(f=>{const o=document.createElement('option');o.value=f.nume;o.text=f.nume;el.appendChild(o);});
+    el.value=val||STATE.firme[0]?.nume||'';
+  });
+  ['reg-luna','jurn-luna','bal-luna'].forEach(id=>{
+    const el=document.getElementById(id); if(!el) return;
+    const val=el.value; el.innerHTML='<option value="">Luna curentă</option>';
+    LUNI.forEach((l,i)=>{const o=document.createElement('option');o.value=`2026-${String(i+1).padStart(2,'0')}`;o.text=l;el.appendChild(o);});
+    el.value=val;
+  });
+}
+
+// ════════════════════════════════════════════
+// HELPER: filtrare documente
+// ════════════════════════════════════════════
+function getDocsFiltered(firma, luna){
+  const all=[...STATE.facturi.map(d=>({...d,sursa:'SPV'})),...STATE.bonuri.map(d=>({...d,sursa:'Bon'}))];
+  return all.filter(d=>(!firma||d.firma===firma)&&(!luna||d.data.startsWith(luna)));
+}
+function getLunaLabel(luna){
+  if(!luna) { const n=new Date(); luna=n.toISOString().slice(0,7); }
+  const LUNI=['','Ianuarie','Februarie','Martie','Aprilie','Mai','Iunie','Iulie','August','Septembrie','Octombrie','Noiembrie','Decembrie'];
+  return LUNI[parseInt(luna.slice(5))]+' '+luna.slice(0,4);
+}
+
+// ════════════════════════════════════════════
+// REGISTRU DE CASĂ
+// ════════════════════════════════════════════
+function getRegistruRows(firma, luna){
+  const all=[...STATE.bonuri.filter(d=>d.plata==='NUMERAR'||d.plata==='numerar')];
+  return all.filter(d=>(!firma||d.firma===firma)&&(!luna||d.data.startsWith(luna))).sort((a,b)=>a.data.localeCompare(b.data));
+}
+function renderRegistru(){
+  const firma=document.getElementById('reg-firma')?.value||'';
+  const luna=document.getElementById('reg-luna')?.value||new Date().toISOString().slice(0,7);
+  const rows=getRegistruRows(firma,luna);
+  let sold=0;
+  const el=document.getElementById('registru-preview');
+  if(!firma){el.innerHTML='<div class="card" style="text-align:center;padding:32px;color:var(--muted)">Selectează o firmă.</div>';return;}
+  const totalPlati=rows.reduce((s,d)=>s+parseFloat(d.total||0),0);
+  el.innerHTML=`<div class="doc-preview">
+    <div class="firma-header"><strong>${firma}</strong><br>Registru de casă · ${getLunaLabel(luna)}</div>
+    <h1>REGISTRU DE CASĂ</h1>
+    <h2>Luna: ${getLunaLabel(luna)}</h2>
+    <table>
+      <thead><tr><th>#</th><th>Data</th><th>Explicații</th><th>Nr. doc.</th><th>Încasări</th><th>Plăți</th><th>Sold zi</th></tr></thead>
+      <tbody>
+        <tr><td colspan="4"><em>Sold inițial</em></td><td></td><td></td><td style="text-align:right"><strong>0,00</strong></td></tr>
+        ${rows.map((r,i)=>{sold-=parseFloat(r.total||0);return`<tr><td>${i+1}</td><td>${r.data}</td><td>${r.furnizor} — ${r.categorie}</td><td>${r.nr||'BON'}</td><td></td><td style="text-align:right">${parseFloat(r.total||0).toFixed(2)}</td><td style="text-align:right">${sold.toFixed(2)}</td></tr>`;}).join('')}
+        <tr class="total-row"><td colspan="4"><strong>TOTAL LUNAR</strong></td><td style="text-align:right">0,00</td><td style="text-align:right"><strong>${totalPlati.toFixed(2)}</strong></td><td style="text-align:right"><strong>${sold.toFixed(2)}</strong></td></tr>
+      </tbody>
+    </table>
+    <div style="margin-top:24px;display:flex;justify-content:space-between;font-size:11px">
+      <div>Întocmit: _______________</div><div>Verificat: _______________</div><div>Data: ${new Date().toLocaleDateString('ro-RO')}</div>
+    </div>
+  </div>`;
+}
+function exportRegistruPDF(){ window.print(); }
+function exportRegistruExcel(){
+  const firma=document.getElementById('reg-firma')?.value||'';
+  const luna=document.getElementById('reg-luna')?.value||new Date().toISOString().slice(0,7);
+  const rows=getRegistruRows(firma,luna);
+  const data=[['Nr.','Data','Explicații','Nr. doc.','Încasări','Plăți'],
+    ...rows.map((r,i)=>[i+1,r.data,r.furnizor+' — '+r.categorie,r.nr||'BON','',parseFloat(r.total||0).toFixed(2)]),
+    ['','','','','TOTAL',rows.reduce((s,d)=>s+parseFloat(d.total||0),0).toFixed(2)]];
+  exportXLSX(data,'Registru_Casa_'+luna+'.xlsx','Registru Casa');
+}
+
+// ════════════════════════════════════════════
+// JURNAL CUMPĂRĂRI
+// ════════════════════════════════════════════
+function renderJurnal(){
+  const firma=document.getElementById('jurn-firma')?.value||'';
+  const luna=document.getElementById('jurn-luna')?.value||new Date().toISOString().slice(0,7);
+  const rows=STATE.facturi.filter(d=>(!firma||d.firma===firma)&&(!luna||d.data.startsWith(luna))).sort((a,b)=>a.data.localeCompare(b.data));
+  const el=document.getElementById('jurnal-preview');
+  if(!firma){el.innerHTML='<div class="card" style="text-align:center;padding:32px;color:var(--muted)">Selectează o firmă.</div>';return;}
+  const totalBaza=rows.reduce((s,d)=>s+parseFloat(d.baza||0),0);
+  const totalTva=rows.reduce((s,d)=>s+parseFloat(d.tva||0),0);
+  const totalTotal=rows.reduce((s,d)=>s+parseFloat(d.total||0),0);
+  el.innerHTML=`<div class="doc-preview">
+    <div class="firma-header"><strong>${firma}</strong><br>Jurnal de cumpărări · ${getLunaLabel(luna)}</div>
+    <h1>JURNAL DE CUMPĂRĂRI</h1>
+    <h2>Perioada: ${getLunaLabel(luna)}</h2>
+    <table>
+      <thead><tr><th>#</th><th>Data</th><th>Furnizor</th><th>Nr. factură</th><th>Cont 401</th><th>Bază imp.</th><th>TVA 21%</th><th>Total</th><th>Cont chelt.</th></tr></thead>
+      <tbody>
+        ${rows.map((r,i)=>`<tr><td>${i+1}</td><td>${r.data}</td><td>${r.furnizor}</td><td>${r.nr}</td><td>401</td><td style="text-align:right">${parseFloat(r.baza||0).toFixed(2)}</td><td style="text-align:right">${parseFloat(r.tva||0).toFixed(2)}</td><td style="text-align:right"><strong>${parseFloat(r.total||0).toFixed(2)}</strong></td><td>${contCheltuiala(r.categorie)}</td></tr>`).join('')}
+        <tr class="total-row"><td colspan="5"><strong>TOTAL</strong></td><td style="text-align:right"><strong>${totalBaza.toFixed(2)}</strong></td><td style="text-align:right"><strong>${totalTva.toFixed(2)}</strong></td><td style="text-align:right"><strong>${totalTotal.toFixed(2)}</strong></td><td></td></tr>
+      </tbody>
+    </table>
+    <div style="margin-top:24px;display:flex;justify-content:space-between;font-size:11px">
+      <div>Întocmit: _______________</div><div>Data: ${new Date().toLocaleDateString('ro-RO')}</div>
+    </div>
+  </div>`;
+}
+function contCheltuiala(cat){
+  const map={'Combustibil':'6022','Telecomunicații':'626','Materiale':'604','Birou și papetărie':'6028','Alimente și protocol':'623','Transport':'624','Utilități':'605','Servicii financiare':'627'};
+  return map[cat]||'628';
+}
+function exportJurnalPDF(){ window.print(); }
+function exportJurnalExcel(){
+  const firma=document.getElementById('jurn-firma')?.value||'';
+  const luna=document.getElementById('jurn-luna')?.value||new Date().toISOString().slice(0,7);
+  const rows=STATE.facturi.filter(d=>(!firma||d.firma===firma)&&(!luna||d.data.startsWith(luna)));
+  const data=[['Nr.','Data','Furnizor','Nr. Factură','Cont 401','Bază imp.','TVA','Total','Cont chelt.'],
+    ...rows.map((r,i)=>[i+1,r.data,r.furnizor,r.nr,'401',parseFloat(r.baza||0).toFixed(2),parseFloat(r.tva||0).toFixed(2),parseFloat(r.total||0).toFixed(2),contCheltuiala(r.categorie)]),
+    ['','','','','TOTAL',rows.reduce((s,d)=>s+parseFloat(d.baza||0),0).toFixed(2),rows.reduce((s,d)=>s+parseFloat(d.tva||0),0).toFixed(2),rows.reduce((s,d)=>s+parseFloat(d.total||0),0).toFixed(2),'']];
+  exportXLSX(data,'Jurnal_Cumparari_'+luna+'.xlsx','Jurnal Cumparari');
+}
+
+// ════════════════════════════════════════════
+// FIȘE DE CONT
+// ════════════════════════════════════════════
+function renderFisa(){
+  const firma=document.getElementById('fisa-firma')?.value||'';
+  const cont=document.getElementById('fisa-cont')?.value||'401';
+  const el=document.getElementById('fisa-preview');
+  if(!firma){el.innerHTML='<div class="card" style="text-align:center;padding:32px;color:var(--muted)">Selectează o firmă.</div>';return;}
+  let rows=[];
+  if(cont==='401') rows=STATE.facturi.filter(d=>d.firma===firma).map(d=>({data:d.data,doc:d.nr,expl:'Factură '+d.furnizor,debit:0,credit:parseFloat(d.total||0)}));
+  else if(cont==='531') rows=STATE.bonuri.filter(d=>d.firma===firma&&(d.plata==='NUMERAR'||d.plata==='numerar')).map(d=>({data:d.data,doc:d.nr||'BON',expl:'Plată numerar '+d.furnizor,debit:0,credit:parseFloat(d.total||0)}));
+  else {
+    const catMap={'628':['Alte servicii'],'604':['Materiale'],'605':['Utilități','Energie'],'626':['Telecomunicații','Poștă'],'623':['Alimente','protocol'],'6022':['Combustibil']};
+    const cats=catMap[cont]||[];
+    rows=[...STATE.facturi,...STATE.bonuri].filter(d=>d.firma===firma&&cats.some(c=>d.categorie?.includes(c))).map(d=>({data:d.data,doc:d.nr||'BON',expl:d.furnizor,debit:parseFloat(d.baza||0),credit:0}));
   }
-  tb.innerHTML = STATE.bonuri.map(b => `<tr>
-    <td><span style="font-family:var(--mono);font-size:11px">${b.data}</span></td>
-    <td>${b.firma}</td><td>${b.furnizor}</td>
-    <td><strong>${parseFloat(b.total||0).toFixed(2)}</strong></td>
-    <td style="font-family:var(--mono)">${parseFloat(b.tva||0).toFixed(2)}</td>
-    <td><span class="badge ${b.plata==='CARD'?'badge-blue':'badge-green'}" style="font-size:10px">${b.plata||'—'}</span></td>
-    <td><span style="font-size:11px;color:var(--muted)">${b.categorie||'—'}</span></td>
-    <td><span class="badge ${b.calitate==='BUNA'?'badge-green':b.calitate==='SLABA'?'badge-red':'badge-yellow'}" style="font-size:10px">${b.calitate||'?'}</span></td>
-  </tr>`).join('');
+  rows.sort((a,b)=>a.data.localeCompare(b.data));
+  let soldD=0,soldC=0;
+  rows.forEach(r=>{soldD+=r.debit;soldC+=r.credit;});
+  const contLabel=document.getElementById('fisa-cont').options[document.getElementById('fisa-cont').selectedIndex].text;
+  el.innerHTML=`<div class="doc-preview">
+    <div class="firma-header"><strong>${firma}</strong><br>Fișă de cont ${cont} · Toate perioadele</div>
+    <h1>FIȘĂ DE CONT — ${contLabel}</h1>
+    <table>
+      <thead><tr><th>Data</th><th>Document</th><th>Explicații</th><th>Debit</th><th>Credit</th><th>Sold D</th><th>Sold C</th></tr></thead>
+      <tbody>
+        <tr><td colspan="3"><em>Sold inițial</em></td><td></td><td></td><td>0,00</td><td>0,00</td></tr>
+        ${(()=>{let sd=0,sc=0;return rows.map(r=>{sd+=r.debit;sc+=r.credit;return`<tr><td>${r.data}</td><td>${r.doc}</td><td>${r.expl}</td><td style="text-align:right">${r.debit>0?r.debit.toFixed(2):''}</td><td style="text-align:right">${r.credit>0?r.credit.toFixed(2):''}</td><td style="text-align:right">${sd>sc?( sd-sc).toFixed(2):''}</td><td style="text-align:right">${sc>sd?(sc-sd).toFixed(2):''}</td></tr>`;}).join('');})()}
+        <tr class="total-row"><td colspan="3"><strong>TOTAL RULAJE</strong></td><td style="text-align:right"><strong>${soldD.toFixed(2)}</strong></td><td style="text-align:right"><strong>${soldC.toFixed(2)}</strong></td><td style="text-align:right"><strong>${soldD>soldC?(soldD-soldC).toFixed(2):'0,00'}</strong></td><td style="text-align:right"><strong>${soldC>soldD?(soldC-soldD).toFixed(2):'0,00'}</strong></td></tr>
+      </tbody>
+    </table>
+  </div>`;
+}
+function exportFisaPDF(){ window.print(); }
+function exportFisaExcel(){
+  const firma=document.getElementById('fisa-firma')?.value||'';
+  const cont=document.getElementById('fisa-cont')?.value||'401';
+  const data=[['Data','Document','Explicații','Debit','Credit']];
+  // simplified export
+  exportXLSX(data,'Fisa_Cont_'+cont+'_'+firma+'.xlsx','Fisa Cont '+cont);
 }
 
-// ═══════════════════════════════════════════════════════════
+// ════════════════════════════════════════════
+// BALANȚĂ DE VERIFICARE
+// ════════════════════════════════════════════
+function renderBalanta(){
+  const firma=document.getElementById('bal-firma')?.value||'';
+  const luna=document.getElementById('bal-luna')?.value||new Date().toISOString().slice(0,7);
+  const el=document.getElementById('balanta-preview');
+  if(!firma){el.innerHTML='<div class="card" style="text-align:center;padding:32px;color:var(--muted)">Selectează o firmă.</div>';return;}
+  const docs=[...STATE.facturi,...STATE.bonuri].filter(d=>d.firma===firma&&(!luna||d.data.startsWith(luna)));
+  const totalChelt=docs.reduce((s,d)=>s+parseFloat(d.baza||0),0);
+  const totalTva=docs.reduce((s,d)=>s+parseFloat(d.tva||0),0);
+  const totalTotal=docs.reduce((s,d)=>s+parseFloat(d.total||0),0);
+  // Grupare pe conturi
+  const conturi={};
+  docs.forEach(d=>{
+    const cont=contCheltuiala(d.categorie);
+    if(!conturi[cont]) conturi[cont]={debit:0,credit:0};
+    conturi[cont].debit+=parseFloat(d.baza||0);
+  });
+  // 401 furnizori
+  conturi['401']={debit:0,credit:totalTotal};
+  // 4426 TVA deductibil
+  if(totalTva>0) conturi['4426']={debit:totalTva,credit:0};
+  const contNume={'401':'Furnizori','4426':'TVA deductibil','628':'Alte cheltuieli servicii','604':'Cheltuieli materiale','605':'Cheltuieli utilități','626':'Cheltuieli poștă/tele.','623':'Cheltuieli protocol','6022':'Cheltuieli combustibil','624':'Cheltuieli transport','627':'Cheltuieli servicii bancare'};
+  const rows=Object.entries(conturi).sort((a,b)=>a[0].localeCompare(b[0]));
+  const totD=rows.reduce((s,[,v])=>s+v.debit,0);
+  const totC=rows.reduce((s,[,v])=>s+v.credit,0);
+  el.innerHTML=`<div class="doc-preview">
+    <div class="firma-header"><strong>${firma}</strong><br>Balanță de verificare · ${getLunaLabel(luna)}</div>
+    <h1>BALANȚĂ DE VERIFICARE</h1>
+    <h2>Perioada: ${getLunaLabel(luna)} — ESTIMATIVĂ</h2>
+    <table>
+      <thead><tr><th>Simbol cont</th><th>Denumire cont</th><th>Rulaje debitoare</th><th>Rulaje creditoare</th><th>Sold debitor</th><th>Sold creditor</th></tr></thead>
+      <tbody>
+        ${rows.map(([cont,v])=>`<tr><td><strong>${cont}</strong></td><td>${contNume[cont]||'Cont '+cont}</td><td style="text-align:right">${v.debit>0?v.debit.toFixed(2):''}</td><td style="text-align:right">${v.credit>0?v.credit.toFixed(2):''}</td><td style="text-align:right">${v.debit>v.credit?(v.debit-v.credit).toFixed(2):''}</td><td style="text-align:right">${v.credit>v.debit?(v.credit-v.debit).toFixed(2):''}</td></tr>`).join('')}
+        <tr class="total-row"><td colspan="2"><strong>TOTAL</strong></td><td style="text-align:right"><strong>${totD.toFixed(2)}</strong></td><td style="text-align:right"><strong>${totC.toFixed(2)}</strong></td><td style="text-align:right"><strong>${totD>totC?(totD-totC).toFixed(2):'—'}</strong></td><td style="text-align:right"><strong>${totC>totD?(totC-totD).toFixed(2):'—'}</strong></td></tr>
+      </tbody>
+    </table>
+    <div style="margin-top:12px;font-size:11px;color:#888;font-style:italic">* Balanță estimativă bazată pe documentele introduse în sistem. Nu înlocuiește evidența contabilă oficială.</div>
+  </div>`;
+}
+function exportBalantaPDF(){ window.print(); }
+function exportBalantaExcel(){
+  const firma=document.getElementById('bal-firma')?.value||'';
+  const luna=document.getElementById('bal-luna')?.value||new Date().toISOString().slice(0,7);
+  const docs=[...STATE.facturi,...STATE.bonuri].filter(d=>d.firma===firma&&d.data.startsWith(luna));
+  const conturi={};
+  docs.forEach(d=>{const c=contCheltuiala(d.categorie);if(!conturi[c])conturi[c]={debit:0,credit:0};conturi[c].debit+=parseFloat(d.baza||0);});
+  const totTotal=docs.reduce((s,d)=>s+parseFloat(d.total||0),0);
+  conturi['401']={debit:0,credit:totTotal};
+  const data=[['Simbol cont','Denumire','Rulaje Debit','Rulaje Credit','Sold Debitor','Sold Creditor'],
+    ...Object.entries(conturi).map(([c,v])=>[c,'Cont '+c,v.debit.toFixed(2),v.credit.toFixed(2),(v.debit>v.credit?(v.debit-v.credit):0).toFixed(2),(v.credit>v.debit?(v.credit-v.debit):0).toFixed(2)])];
+  exportXLSX(data,'Balanta_'+luna+'_'+firma+'.xlsx','Balanta '+luna);
+}
+
+// ════════════════════════════════════════════
 // RAPOARTE
-// ═══════════════════════════════════════════════════════════
-function renderRaport() {
-  const filterFirma = document.getElementById('rap-filter-firma').value;
-
-  // Populate firma dropdown
-  const el = document.getElementById('rap-filter-firma');
-  if (el.options.length <= 1) {
-    STATE.firme.forEach(f => {
-      const o = document.createElement('option'); o.value = f.nume; o.text = f.nume;
-      el.appendChild(o);
-    });
-  }
-
-  const allDocs = [
-    ...STATE.facturi.map(d => ({...d, sursa:'SPV'})),
-    ...STATE.bonuri.map(d => ({...d, sursa:'Bon'}))
-  ].filter(d => !filterFirma || d.firma === filterFirma);
-
-  const total = allDocs.reduce((s,d) => s + parseFloat(d.total||0), 0);
-  const tva   = allDocs.reduce((s,d) => s + parseFloat(d.tva||0), 0);
-  document.getElementById('rap-total').textContent = total.toFixed(2) + ' RON';
-  document.getElementById('rap-tva').textContent   = tva.toFixed(2)   + ' RON';
-  document.getElementById('rap-docs').textContent  = allDocs.length;
-
-  // Categorii
-  const cats = {};
-  allDocs.forEach(d => {
-    const c = d.categorie || 'Necategorizat';
-    if (!cats[c]) cats[c] = 0;
-    cats[c] += parseFloat(d.total||0);
-  });
-  const topCats = Object.entries(cats).sort((a,b) => b[1]-a[1]);
-  const maxCat = topCats[0]?.[1] || 1;
-  document.getElementById('rap-categorii').innerHTML = topCats.map(([c, v]) =>
-    `<div style="margin-bottom:10px">
-      <div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:4px">
-        <span>${c}</span>
-        <span style="font-family:var(--mono)">${v.toFixed(2)} RON</span>
-      </div>
-      <div class="progress-bar">
-        <div class="progress-fill" style="width:${(v/maxCat*100).toFixed(0)}%;background:var(--accent)"></div>
-      </div>
-    </div>`
-  ).join('') || '<div style="color:var(--muted);font-size:12px;text-align:center;padding:16px">Nicio dată</div>';
-
-  // Per firma
-  const perFirma = {};
-  allDocs.forEach(d => {
-    if (!perFirma[d.firma]) perFirma[d.firma] = 0;
-    perFirma[d.firma] += parseFloat(d.total||0);
-  });
-  document.getElementById('rap-firme').innerHTML = Object.entries(perFirma)
-    .sort((a,b) => b[1]-a[1])
-    .map(([f, v]) => `<div style="display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--border)">
-      <span>${f}</span>
-      <strong style="font-family:var(--mono)">${v.toFixed(2)} RON</strong>
-    </div>`).join('') || '<div style="color:var(--muted);font-size:12px;text-align:center;padding:16px">Nicio dată</div>';
-
-  // Tabel consolidat
-  const tb = document.getElementById('rap-table');
-  if (!allDocs.length) {
-    tb.innerHTML = '<tr><td colspan="8" style="color:var(--muted);text-align:center;padding:20px">Niciun document procesat</td></tr>';
-    return;
-  }
-  allDocs.sort((a,b) => (b.data||'').localeCompare(a.data||''));
-  tb.innerHTML = allDocs.map(d => `<tr>
-    <td><span style="font-family:var(--mono);font-size:11px">${d.data||'—'}</span></td>
-    <td>${d.firma||'—'}</td>
-    <td><span class="badge ${d.sursa==='SPV'?'badge-blue':'badge-green'}" style="font-size:10px">${d.sursa}</span></td>
-    <td>${(d.furnizor||'—').slice(0,22)}</td>
-    <td style="font-family:var(--mono)">${parseFloat(d.baza||0).toFixed(2)}</td>
-    <td style="font-family:var(--mono)">${parseFloat(d.tva||0).toFixed(2)}</td>
-    <td><strong>${parseFloat(d.total||0).toFixed(2)}</strong></td>
-    <td style="font-size:11px;color:var(--muted)">${d.categorie||'—'}</td>
-  </tr>`).join('');
+// ════════════════════════════════════════════
+function renderRaport(){
+  const ff=document.getElementById('rap-filter-firma').value;
+  const el=document.getElementById('rap-filter-firma');
+  if(el.options.length<=1) STATE.firme.forEach(f=>{const o=document.createElement('option');o.value=f.nume;o.text=f.nume;el.appendChild(o);});
+  const allDocs=[...STATE.facturi.map(d=>({...d,sursa:'SPV'})),...STATE.bonuri.map(d=>({...d,sursa:'Bon'}))].filter(d=>!ff||d.firma===ff);
+  const total=allDocs.reduce((s,d)=>s+parseFloat(d.total||0),0);
+  const tva=allDocs.reduce((s,d)=>s+parseFloat(d.tva||0),0);
+  document.getElementById('rap-total').textContent=total.toFixed(2)+' RON';
+  document.getElementById('rap-tva').textContent=tva.toFixed(2)+' RON';
+  document.getElementById('rap-docs').textContent=allDocs.length;
+  const cats={};allDocs.forEach(d=>{const c=d.categorie||'Necategorizat';if(!cats[c])cats[c]=0;cats[c]+=parseFloat(d.total||0);});
+  const topCats=Object.entries(cats).sort((a,b)=>b[1]-a[1]);const maxCat=topCats[0]?.[1]||1;
+  document.getElementById('rap-categorii').innerHTML=topCats.map(([c,v])=>`<div style="margin-bottom:10px"><div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:4px"><span>${c}</span><span style="font-family:var(--mono)">${v.toFixed(2)} RON</span></div><div class="progress-bar"><div class="progress-fill" style="width:${(v/maxCat*100).toFixed(0)}%;background:var(--accent)"></div></div></div>`).join('')||'<div style="color:var(--muted);text-align:center;padding:16px;font-size:12px">Nicio dată</div>';
+  const perFirma={};allDocs.forEach(d=>{if(!perFirma[d.firma])perFirma[d.firma]=0;perFirma[d.firma]+=parseFloat(d.total||0);});
+  document.getElementById('rap-firme').innerHTML=Object.entries(perFirma).sort((a,b)=>b[1]-a[1]).map(([f,v])=>`<div style="display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--border)"><span>${f}</span><strong style="font-family:var(--mono)">${v.toFixed(2)} RON</strong></div>`).join('')||'<div style="color:var(--muted);text-align:center;padding:16px;font-size:12px">Nicio dată</div>';
+  allDocs.sort((a,b)=>(b.data||'').localeCompare(a.data||''));
+  const tb=document.getElementById('rap-table');
+  if(!allDocs.length){tb.innerHTML='<tr><td colspan="8" style="color:var(--muted);text-align:center;padding:20px">Niciun document procesat</td></tr>';return;}
+  tb.innerHTML=allDocs.map(d=>`<tr><td><span style="font-family:var(--mono);font-size:11px">${d.data||'—'}</span></td><td>${d.firma||'—'}</td><td><span class="badge ${d.sursa==='SPV'?'badge-blue':'badge-green'}" style="font-size:10px">${d.sursa}</span></td><td>${(d.furnizor||'—').slice(0,22)}</td><td style="font-family:var(--mono)">${parseFloat(d.baza||0).toFixed(2)}</td><td style="font-family:var(--mono)">${parseFloat(d.tva||0).toFixed(2)}</td><td><strong>${parseFloat(d.total||0).toFixed(2)}</strong></td><td style="font-size:11px;color:var(--muted)">${d.categorie||'—'}</td></tr>`).join('');
+}
+function exportRaportCSV(){
+  const all=[...STATE.facturi.map(d=>({...d,sursa:'SPV'})),...STATE.bonuri.map(d=>({...d,sursa:'Bon'}))];
+  const header='Data;Firma;Sursa;Furnizor;Baza;TVA;Total;Categorie\n';
+  const rows=all.map(d=>`${d.data};${d.firma};${d.sursa};${d.furnizor};${d.baza||0};${d.tva||0};${d.total||0};${d.categorie||''}`).join('\n');
+  const blob=new Blob(['\uFEFF'+header+rows],{type:'text/csv;charset=utf-8'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=`raport_${new Date().toISOString().slice(0,10)}.csv`;a.click();
 }
 
-function exportRaport() {
-  const all = [...STATE.facturi.map(d=>({...d,sursa:'SPV'})),
-               ...STATE.bonuri.map(d=>({...d,sursa:'Bon'}))];
-  const header = 'Data;Firma;Sursa;Furnizor;Baza;TVA;Total;Categorie\n';
-  const rows = all.map(d =>
-    `${d.data};${d.firma};${d.sursa};${d.furnizor};${d.baza||0};${d.tva||0};${d.total||0};${d.categorie||''}`
-  ).join('\n');
-  const blob = new Blob(['\uFEFF'+header+rows], {type:'text/csv;charset=utf-8'});
-  const a = document.createElement('a');
-  a.href = URL.createObjectURL(blob);
-  a.download = `raport_consolidat_${new Date().toISOString().slice(0,10)}.csv`;
-  a.click();
+// ════════════════════════════════════════════
+// EXCEL EXPORTS (SheetJS)
+// ════════════════════════════════════════════
+function exportXLSX(data, filename, sheetName){
+  try {
+    const wb=XLSX.utils.book_new();
+    const ws=XLSX.utils.aoa_to_sheet(data);
+    XLSX.utils.book_append_sheet(wb,ws,sheetName||'Sheet1');
+    XLSX.writeFile(wb,filename);
+  } catch(e){ alert('Eroare export Excel: '+e.message); }
+}
+function exportExcelFacturi(){
+  const data=[['Data','Firma','Furnizor','Nr. Factură','Bază imp.','TVA','Total','Categorie','Verificare'],
+    ...STATE.facturi.map(f=>[f.data,f.firma,f.furnizor,f.nr,parseFloat(f.baza||0),parseFloat(f.tva||0),parseFloat(f.total||0),f.categorie,f.verificare])];
+  exportXLSX(data,'Facturi_SPV.xlsx','Facturi');
+}
+function exportExcelBonuri(){
+  const data=[['Data','Firma','Furnizor','Total','TVA','Plată','Categorie','Calitate'],
+    ...STATE.bonuri.map(b=>[b.data,b.firma,b.furnizor,parseFloat(b.total||0),parseFloat(b.tva||0),b.plata,b.categorie,b.calitate])];
+  exportXLSX(data,'Bonuri_Fiscale.xlsx','Bonuri');
 }
 
-// ═══════════════════════════════════════════════════════════
-// CALCULATOARE
-// ═══════════════════════════════════════════════════════════
-function calcMicro() {
-  const ca = parseFloat(document.getElementById('micro-ca').value.replace(/\D/g,'')) || 0;
-  if (!ca) { document.getElementById('micro-result').style.display='none'; return; }
-  const EUR = ca / 5.0; // aprox
-  const cota = EUR <= 60000 ? 0.01 : 0.03;
-  const imp = ca * cota;
-  document.getElementById('micro-result').style.display = 'block';
-  document.getElementById('m-cota').textContent = (cota*100)+'% (CA '+(EUR<=60000?'≤':'>')+'60k EUR)';
-  document.getElementById('m-imp').textContent = imp.toFixed(2)+' RON';
-  document.getElementById('m-bonif').textContent = (imp*0.97).toFixed(2)+' RON (-'+(imp*0.03).toFixed(2)+')';
+// ════════════════════════════════════════════
+// CALCULATOR
+// ════════════════════════════════════════════
+function calcMicro(){
+  const ca=parseFloat(document.getElementById('micro-ca').value.replace(/\D/g,''))||0;
+  if(!ca){document.getElementById('micro-result').style.display='none';return;}
+  const EUR=ca/5.0,cota=EUR<=60000?0.01:0.03,imp=ca*cota;
+  document.getElementById('micro-result').style.display='block';
+  document.getElementById('m-cota').textContent=(cota*100)+'% (CA '+(EUR<=60000?'≤':'>')+'60k EUR)';
+  document.getElementById('m-imp').textContent=imp.toFixed(2)+' RON';
+  document.getElementById('m-bonif').textContent=(imp*0.97).toFixed(2)+' RON (economie '+(imp*0.03).toFixed(2)+')';
+}
+function calcPFA(){
+  const venit=parseFloat(document.getElementById('pfa-venit').value.replace(/\D/g,''))||0;
+  const chelt=parseFloat(document.getElementById('pfa-chelt').value.replace(/\D/g,''))||0;
+  if(!venit){document.getElementById('pfa-result').style.display='none';return;}
+  const net=Math.max(0,venit-chelt),SALMIN=4050,PLAF1=12*SALMIN,PLAF2=24*SALMIN;
+  let cas=0;if(net>=PLAF2)cas=PLAF2*0.25;else if(net>=PLAF1)cas=PLAF1*0.25;
+  const cass=Math.min(net,60*SALMIN)*0.10,baza=Math.max(0,net-cas-cass),imp=baza*0.10,total=cas+cass+imp;
+  document.getElementById('pfa-result').style.display='block';
+  const fmt=n=>n.toFixed(2)+' RON';
+  document.getElementById('p-net').textContent=fmt(net);
+  document.getElementById('p-cas').textContent=cas>0?fmt(cas):'0 RON (sub prag 48.600)';
+  document.getElementById('p-cass').textContent=fmt(cass);
+  document.getElementById('p-imp').textContent=fmt(imp);
+  document.getElementById('p-total').textContent=fmt(total)+` (${(total/venit*100).toFixed(1)}% din brut)`;
+  document.getElementById('p-ramas').textContent=fmt(venit-total);
 }
 
-function calcPFA() {
-  const venit = parseFloat(document.getElementById('pfa-venit').value.replace(/\D/g,'')) || 0;
-  const chelt  = parseFloat(document.getElementById('pfa-chelt').value.replace(/\D/g,'')) || 0;
-  if (!venit) { document.getElementById('pfa-result').style.display='none'; return; }
-
-  const net = Math.max(0, venit - chelt);
-  const SALMIN = 4050; const PLAF1 = 12*SALMIN; const PLAF2 = 24*SALMIN;
-
-  let cas = 0;
-  if (net >= PLAF2) cas = PLAF2 * 0.25;
-  else if (net >= PLAF1) cas = PLAF1 * 0.25;
-
-  const PLAF_CASS = 60 * SALMIN;
-  const cass = Math.min(net, PLAF_CASS) * 0.10;
-  const baza = Math.max(0, net - cas - cass);
-  const imp  = baza * 0.10;
-  const total_taxe = cas + cass + imp;
-
-  document.getElementById('pfa-result').style.display = 'block';
-  const fmt = n => n.toFixed(2)+' RON';
-  document.getElementById('p-net').textContent   = fmt(net);
-  document.getElementById('p-cas').textContent   = cas>0 ? fmt(cas) : '0 RON (sub prag)';
-  document.getElementById('p-cass').textContent  = fmt(cass);
-  document.getElementById('p-baza').textContent  = fmt(baza);
-  document.getElementById('p-imp').textContent   = fmt(imp);
-  document.getElementById('p-total').textContent = fmt(total_taxe)+` (${(total_taxe/venit*100).toFixed(1)}%)`;
-  document.getElementById('p-ramas').textContent = fmt(venit - total_taxe);
-}
-
-// ═══════════════════════════════════════════════════════════
-// SETARI
-// ═══════════════════════════════════════════════════════════
-function renderSetari() {
-  document.getElementById('set-api-key').value = STATE.apiKey || '';
-  document.getElementById('set-sheet-id').value = STATE.sheetId || '';
-
-  const list = document.getElementById('firme-settings-list');
-  list.innerHTML = STATE.firme.map((f, i) => `
-    <div style="background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:14px;margin-bottom:10px">
+// ════════════════════════════════════════════
+// SETĂRI
+// ════════════════════════════════════════════
+function renderSetari(){
+  document.getElementById('set-api-key').value=STATE.apiKey||'';
+  const list=document.getElementById('firme-settings-list');
+  list.innerHTML=STATE.firme.map((f,i)=>`
+    <div style="background:var(--bg2);border:1px solid var(--border);border-radius:8px;padding:14px;margin-bottom:10px">
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
-        <strong style="font-size:13px">${f.nume}</strong>
-        <button class="btn btn-ghost" style="padding:4px 10px;font-size:11px;color:var(--red)"
-          onclick="removeFirma(${i})">✕ Șterge</button>
+        <strong>${f.nume}</strong>
+        <button class="btn btn-ghost" style="padding:4px 10px;font-size:11px;color:var(--red)" onclick="removeFirma(${i})">✕</button>
       </div>
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;font-size:12px">
-        <div>
-          <label style="color:var(--muted);display:block;margin-bottom:3px">Tip</label>
+        <div><label style="color:var(--muted);display:block;margin-bottom:3px">Tip</label>
           <select onchange="updateFirma(${i},'tip',this.value)" style="width:100%">
             <option ${f.tip==='SRL'?'selected':''}>SRL</option>
             <option ${f.tip==='PFA'?'selected':''}>PFA</option>
-          </select>
-        </div>
-        <div>
-          <label style="color:var(--muted);display:block;margin-bottom:3px">Impozitare</label>
+          </select></div>
+        <div><label style="color:var(--muted);display:block;margin-bottom:3px">Impozitare</label>
           <select onchange="updateFirma(${i},'impozitare',this.value)" style="width:100%">
             <option value="micro" ${f.impozitare==='micro'?'selected':''}>Microîntreprindere</option>
             <option value="profit" ${f.impozitare==='profit'?'selected':''}>Impozit profit</option>
             <option value="real" ${f.impozitare==='real'?'selected':''}>PFA sistem real</option>
-          </select>
-        </div>
-        <div>
-          <label style="color:var(--muted);display:block;margin-bottom:3px">Platitor TVA</label>
+          </select></div>
+        <div><label style="color:var(--muted);display:block;margin-bottom:3px">Platitor TVA</label>
           <select onchange="updateFirma(${i},'tva',this.value==='da')" style="width:100%">
             <option value="da" ${f.tva?'selected':''}>Da</option>
             <option value="nu" ${!f.tva?'selected':''}>Nu</option>
-          </select>
-        </div>
-        <div>
-          <label style="color:var(--muted);display:block;margin-bottom:3px">Perioadă TVA</label>
+          </select></div>
+        <div><label style="color:var(--muted);display:block;margin-bottom:3px">Perioadă TVA</label>
           <select onchange="updateFirma(${i},'periodaTva',this.value)" style="width:100%" ${!f.tva?'disabled':''}>
             <option value="trimestrial" ${f.periodaTva==='trimestrial'?'selected':''}>Trimestrial</option>
             <option value="lunar" ${f.periodaTva==='lunar'?'selected':''}>Lunar</option>
-          </select>
-        </div>
-        <div>
-          <label style="color:var(--muted);display:block;margin-bottom:3px">Are angajați</label>
+          </select></div>
+        <div><label style="color:var(--muted);display:block;margin-bottom:3px">Are angajați</label>
           <select onchange="updateFirma(${i},'angajati',this.value==='da')" style="width:100%">
             <option value="nu" ${!f.angajati?'selected':''}>Nu</option>
             <option value="da" ${f.angajati?'selected':''}>Da</option>
-          </select>
-        </div>
+          </select></div>
       </div>
     </div>`).join('');
-
-  // Update bon firma select
-  const sel = document.getElementById('bon-firma-select');
-  sel.innerHTML = '<option value="">— Selectează firma —</option>';
-  STATE.firme.forEach(f => {
-    const o = document.createElement('option'); o.value = f.nume; o.text = f.nume;
-    sel.appendChild(o);
-  });
+  // Bon firma select
+  const sel=document.getElementById('bon-firma-select');
+  sel.innerHTML='<option value="">— Selectează firma —</option>';
+  STATE.firme.forEach(f=>{const o=document.createElement('option');o.value=f.nume;o.text=f.nume;sel.appendChild(o);});
 }
-
-function addFirmaRow() {
-  const nume = prompt('Numele firmei:');
-  if (!nume || !nume.trim()) return;
-  STATE.firme.push({
-    nume: nume.trim(), tip: 'SRL', impozitare: 'micro',
-    tva: false, periodaTva: 'trimestrial', angajati: false,
-  });
-  saveState(); renderSetari();
+function addFirmaRow(){
+  const nume=prompt('Numele firmei (ex: AGRIQUEST SRL):');
+  if(!nume||!nume.trim()) return;
+  STATE.firme.push({nume:nume.trim(),tip:'SRL',impozitare:'micro',tva:false,periodaTva:'trimestrial',angajati:false});
+  saveState();renderSetari();
 }
-
-function removeFirma(i) {
-  if (!confirm(`Ștergi ${STATE.firme[i].nume}?`)) return;
-  STATE.firme.splice(i, 1); saveState(); renderSetari();
-}
-
-function updateFirma(i, key, val) {
-  STATE.firme[i][key] = val; saveState();
-}
-
-function saveSettings() {
-  STATE.apiKey  = document.getElementById('set-api-key').value.trim();
-  STATE.sheetId = document.getElementById('set-sheet-id').value.trim();
+function removeFirma(i){if(!confirm('Ștergi '+STATE.firme[i].nume+'?'))return;STATE.firme.splice(i,1);saveState();renderSetari();}
+function updateFirma(i,key,val){STATE.firme[i][key]=val;saveState();}
+function saveSettings(){
+  STATE.apiKey=document.getElementById('set-api-key').value.trim();
   saveState();
   alert('✅ Setările au fost salvate!');
   renderDashboard();
 }
 
-// ═══════════════════════════════════════════════════════════
+// ════════════════════════════════════════════
 // INIT
-// ═══════════════════════════════════════════════════════════
+// ════════════════════════════════════════════
 loadState();
+if(STATE.firme.length===0){
+  STATE.firme=[{nume:'AGRIQUEST SRL',tip:'SRL',impozitare:'micro',tva:true,periodaTva:'trimestrial',angajati:false}];
+  saveState();
+}
 renderDashboard();
 renderFacturiTable();
 renderBonuriTable();
-
-// Demo automat la prima rulare
-if (STATE.firme.length === 0) {
-  STATE.firme = [
-    { nume:'AGRIQUEST SRL', tip:'SRL', impozitare:'micro',
-      tva:true, periodaTva:'trimestrial', angajati:false },
-  ];
-  saveState();
-  renderDashboard();
-}
 </script>
 </body>
 </html>
